@@ -1,8 +1,15 @@
 # Integrasi K01–K10
 
-**Menunggu verifikasi penyedia.** Cocokkan dengan [dokumentasi Fonnte](https://docs.fonnte.com/) dan [DeepSeek](https://api-docs.deepseek.com/) sebelum mengunci adapter.
+[Petunjuk lokal](../../backend/README.md#whatsapp-lokal) · [Fonnte](https://docs.fonnte.com/) · [DeepSeek](https://api-docs.deepseek.com/)
 
-- Fonnte masuk melalui HTTPS. Verifikasi asal sebelum mempercayai nomor. Petakan perangkat, ID event stabil, pengirim personal dan teks. Abaikan grup, pesan sendiri dan media tak didukung. Konfirmasi format payload, mekanisme autentikasi dan kunci deduplikasi pada akun uji. Jangan mengandalkan nomor di body sebagai autentikasi.
-- Fonnte keluar menerima tujuan dan teks dari server. Simpan referensi provider jika tersedia. Bedakan diterima API dari terkirim. Ulangi kegagalan sementara yang jelas dengan jeda bertambah. Jika timeout setelah pengiriman, periksa status sebelum mengulang.
-- DeepSeek Flash melalui `langchain-deepseek`. Validasi ID model dan dukungan tool calling pada akun uji. `get_doctors(specialty)`, `get_doctor_details(id)` dan `get_available_slots(doctor_id,date)` mengembalikan data publik. `check_booking` memakai kode yang diekstrak backend dan nomor dari event sah. Jangan menerima nomor pemesan dari model.
-- LangGraph memakai `langgraph-checkpoint-postgres`. Simpan langkah, referensi draf, slot dan revisi. Muat ulang transaksi setelah restart. Batasi waktu respons, jumlah panggilan tool dan retry. Bila respons model tidak valid, minta klarifikasi tanpa mutasi.
+Webhook memeriksa secret URL, perangkat dan pengirim personal. Kebocoran URL memungkinkan pemalsuan event. Matikan log URL dan inspeksi tunnel. Rotasi secret jika bocor. Deduplikasi memakai inboxid per perangkat dan pengirim. Jika kosong, gunakan waktu dan isi pesan. Tanpa timestamp, deduplikasi terbatas pada jendela 15 detik.
+
+Webhook menyimpan teks lengkap di riwayat admin dalam transaksi yang sama dengan inbox. Untuk foto atau dokumen, simpan jenis dan caption, lalu minta pasien mengirim teks tanpa mengubah tahap booking. Worker tunggal memproses inbox berurutan. LangGraph memakai checkpoint PostgreSQL di skema langgraph. Draf terenkripsi menyimpan progres. DeepSeek Flash menerima potongan kata umum yang diizinkan dan ringkasan paling banyak enam giliran berupa maksud dan tahap. Nomor, identitas, kode booking dan isi draf diproses lokal. Model dapat memilih operasi baca atau merangkai respons sosial. Backend mengambil fakta dari PostgreSQL dan memvalidasi konfirmasi. Saat model tidak tersedia, aturan lokal tetap berjalan.
+
+## Konteks percakapan
+
+- Pertanyaan gabungan menampilkan dokter aktif, spesialisasi dan slot terdekat dalam rentang booking. Pencarian menggunakan kata utuh. Nama yang mirip perlu dikonfirmasi dengan maksimal dua kandidat.
+- Draf menyimpan pilihan, klarifikasi dan status jeda. “Nanti dulu” menjeda tanpa menahan slot. “Lanjut” mengecek ketersediaan lagi. “Gajadi” menutup draf. Booking terkonfirmasi tetap menjadi wewenang admin.
+- Bot membandingkan respons umum dengan tiga balasan terakhir. Pengulangan yang diminta pasien dan informasi wajib transaksi dapat tetap sama. Percakapan sosial tidak dihitung sebagai kegagalan verifikasi.
+
+Pengiriman dimulai dari pending. Worker mencoba ulang kegagalan koneksi hingga empat percobaan. Jika pengiriman tidak pasti, status unknown memerlukan pemeriksaan manual sebelum pengiriman ulang. API menerima pesan dengan status accepted. Callback berdasarkan provider_ref memperbarui sent, delivered, read atau failed. Nomor di luar daftar uji mendapat status held.

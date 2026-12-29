@@ -21,9 +21,14 @@ class Config(BaseSettings):
     chatbot_allowed_numbers: str = ""
 
     def permitted(self, number: str) -> bool:
-        return bool(number and number != self.fonnte_device and (
-            not self.chatbot_test_mode or number in self.chatbot_allowed_numbers.split(",")
-        ))
+        return bool(
+            number
+            and number != self.fonnte_device
+            and (
+                not self.chatbot_test_mode
+                or number in self.chatbot_allowed_numbers.split(",")
+            )
+        )
 
 
 config = Config()

@@ -7,7 +7,7 @@
 | Cek kode | Hanya nomor pemesan | Seluruh booking |
 | Koreksi pasien | Setelah verifikasi dan konfirmasi | Melalui dashboard dengan audit |
 | Mengubah status dan jadwal | Dilarang | Ya |
-| Riwayat chat | Tanpa akses dashboard | Baca versi tersamarkan |
+| Riwayat chat | Tanpa akses dashboard | Baca nomor dan pesan lengkap |
 | Statistik, dokter dan pengaturan | Dilarang | Ya |
 
 Bot hanya dapat memanggil fungsi yang diizinkan [backend](../security/AUTHORIZATION.md). Dokter merupakan data klinik tanpa akun.

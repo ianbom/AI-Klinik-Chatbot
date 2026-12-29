@@ -17,7 +17,23 @@ Buka [Swagger](http://127.0.0.1:8002/docs) untuk skema dan [dashboard](http://lo
 
 Seeder mengisi satu admin, pengaturan klinik dan lima dokter contoh dengan 129 jam praktik mingguan. Seeder menggunakan ID tetap dan mempertahankan perubahan admin saat diulang. Kata sandi awal dibaca dari `ADMIN_PASSWORD` saat akun dibuat. Mengubah file setelah itu tidak mengganti hash Argon2id di database.
 
-Gunakan kredensial PostgreSQL lokal hanya untuk pengembangan. Sebelum produksi, gunakan peran DB terbatas, HTTPS dan origin produksi. Identitas pasien disimpan sebagai teks biasa sesuai keputusan klinik. Nomor WhatsApp, draf dan isi antrean dienkripsi. Notifikasi tetap `pending`. Belum ada worker, webhook, Fonnte atau LLM.
+Gunakan kredensial PostgreSQL lokal hanya untuk pengembangan. Sebelum produksi, gunakan peran DB terbatas, HTTPS dan origin produksi. Identitas pasien disimpan sebagai teks biasa sesuai keputusan klinik. Nomor WhatsApp dan riwayat lengkap berada di `conversation.phone` dan `message.text` sebagai teks biasa. Draf dan salinan antrean tetap terenkripsi. Migrasi riwayat memerlukan kunci lama. Hentikan layanan aplikasi saat migrasi. Pesan lama mengikuti teks yang benar-benar disimpan penyedia antrean.
+
+## WhatsApp lokal
+
+Isi variabel Fonnte dan DeepSeek sesuai [.env.example](.env.example). Buat secret webhook tersendiri dengan `secrets.token_urlsafe(32)`. Pertahankan `CHATBOT_TEST_MODE=true` dan isi `CHATBOT_ALLOWED_NUMBERS` dengan nomor uji berawalan 62, dipisah koma tanpa spasi. Gunakan data sintetis.
+
+1. Jalankan API admin seperti di atas. Jalankan masing-masing perintah berikut di terminal terpisah.
+
+   ```sh
+   uv run uvicorn app.bot.webhook:app --host 127.0.0.1 --port 8003 --no-access-log
+   uv run python -m app.bot.worker
+   ngrok http 8003 --inspect=false
+   ```
+
+2. Jalankan `uv run python -m app.bot.fonnte` dari backend saat tunnel aktif dan setiap URL berubah. Perintah membaca API ngrok lokal 4040, menguji endpoint status lalu mengganti webhook pesan dan status perangkat. Jangan publikasikan port admin.
+3. Aktifkan chatbot di Pengaturan. Periksa koneksi worker dan perangkat. Kirim **Halo**, **daftar dokter**, lalu **jadwal dokter gigi** dari nomor uji. Pilih tanggal dan jam. Isi formulir sekaligus atau bertahap. Konfirmasi dengan **1**. Cek kode dengan **cek booking BK-…**. Ketik **kembali** untuk mengubah pilihan atau **batal** untuk mengakhiri draf.
+4. Pantau Percakapan. Saat bot dinonaktifkan, pesan masuk diabaikan dan antrean tertunda berhenti sementara. Periksa antrean sebelum aktivasi ulang. Lihat [integrasi](../docs/api/INTEGRATIONS.md).
 
 ## Pengujian
 

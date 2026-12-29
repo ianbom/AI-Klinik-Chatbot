@@ -116,7 +116,7 @@ async def detail(key: str, db: DB):
     if not row:
         raise HTTPException(404, "Booking tidak ditemukan.")
     conversation = await required(db, Conversation, row[-1])
-    return dict(**view(row), phone=cipher.decrypt(conversation.phone_cipher).decode())
+    return dict(**view(row), phone=conversation.phone)
 
 
 @router.post("", status_code=201)
@@ -135,18 +135,18 @@ async def create(data: NewBooking, db: DB, admin: User):
         await db.flush()
     else:
         p = await required(db, Patient, data.patient)
-    cid=await conversation(db,data.phone)
+    cid = await conversation(db, data.phone)
     draft = Draft(
-            id=data.request_id,
-            conversation_id=cid,
-            slot_id=slot.id,
-            payload_cipher=cipher.encrypt(data.model_dump_json().encode()),
-            step="confirmed",
-            approved_revision=1,
+        id=data.request_id,
+        conversation_id=cid,
+        slot_id=slot.id,
+        payload_cipher=cipher.encrypt(data.model_dump_json().encode()),
+        step="confirmed",
+        approved_revision=1,
     )
     db.add(draft)
     await db.flush()
-    b = await create_confirmed(db,draft,p,slot,doctor,data)
+    b = await create_confirmed(db, draft, p, slot, doctor, data)
     audit(db, admin, "Membuat booking", b.code)
     return {"code": b.code, "id": b.id}
 

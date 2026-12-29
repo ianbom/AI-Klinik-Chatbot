@@ -9,7 +9,7 @@ npm run dev
 
 Buka [http://localhost:3000](http://localhost:3000). Gunakan `ADMIN_LOGIN` dan kata sandi awal `ADMIN_PASSWORD` dari `backend/.env`. Jangan salin rahasia backend ke environment Next.js. API diteruskan oleh Next.js melalui `/api/`. Alamat internal default `http://127.0.0.1:8002` dapat diganti dengan `API_INTERNAL_URL` sebelum startup atau build.
 
-Data dan sesi tersimpan di PostgreSQL. Preferensi tema tetap lokal. Admin dapat membuat booking untuk pasien baru atau terdaftar. Kalender menggunakan WIB. Perubahan jadwal perlu ditinjau sebelum disimpan. Percakapan menampilkan notifikasi sebagai **Belum dikirim** sampai integrasi WhatsApp tersedia.
+Data dan sesi tersimpan di PostgreSQL. Preferensi tema tetap lokal. Admin dapat membuat booking untuk pasien baru atau terdaftar. Kalender menggunakan WIB. Perubahan jadwal perlu ditinjau sebelum disimpan. Pengaturan menampilkan status worker dan Fonnte. Percakapan memuat ulang pesan dan status pengiriman setiap lima detik saat terlihat.
 
 ## Verifikasi
 

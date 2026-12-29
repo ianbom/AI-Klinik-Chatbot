@@ -273,7 +273,7 @@ function Editor({
       return;
     }
     if (result.affected.length)
-      toast.info(result.affected.length + " notifikasi belum dikirim");
+      toast.info(result.affected.length + " notifikasi masuk antrean");
     close();
   }
   return (
@@ -302,9 +302,8 @@ function Editor({
                 : "Libur"}
           </p>
           <p className="text-sm">
-            {added.length} booking baru terdampak. Notifikasi akan disimpan
-            sebagai belum dikirim. Status tetap terkonfirmasi sampai admin
-            menindaklanjuti.
+            {added.length} booking baru terdampak. Notifikasi akan masuk antrean
+            WhatsApp. Status tetap terkonfirmasi sampai admin menindaklanjuti.
           </p>
           {added.map((b) => (
             <p key={b.code}>

@@ -127,7 +127,7 @@ export function BookingForm({
       <Modal
         title="Booking berhasil"
         close={close}
-        description="Notifikasi tersimpan dan belum dikirim."
+        description="Lihat status notifikasi di Percakapan."
       >
         <strong className="text-xl">{result}</strong>
         <p>

@@ -79,8 +79,7 @@ class Patient(Base):
 
 class Conversation(Base):
     __tablename__ = "conversation"
-    phone_key: Mapped[bytes] = mapped_column(unique=True)
-    phone_cipher: Mapped[bytes]
+    phone: Mapped[str] = mapped_column(unique=True)
 
 
 class Draft(Base):
@@ -93,17 +92,29 @@ class Draft(Base):
     step: Mapped[str]
     revision: Mapped[int] = mapped_column(server_default="1")
     approved_revision: Mapped[int | None]
-    __table_args__ = (Index("active_draft", "conversation_id", unique=True, postgresql_where=text("step NOT IN ('confirmed','cancelled')")),)
+    __table_args__ = (
+        Index(
+            "active_draft",
+            "conversation_id",
+            unique=True,
+            postgresql_where=text("step NOT IN ('confirmed','cancelled')"),
+        ),
+    )
 
 
 class Inbox(Base):
     __tablename__ = "inbox"
-    conversation_id: Mapped[UUID] = mapped_column(ForeignKey("conversation.id"), index=True)
+    media_type: Mapped[str | None]
+    conversation_id: Mapped[UUID] = mapped_column(
+        ForeignKey("conversation.id"), index=True
+    )
     event_key: Mapped[str] = mapped_column(unique=True)
     payload_cipher: Mapped[bytes]
-    state: Mapped[str] = mapped_column(server_default="pending",index=True)
+    state: Mapped[str] = mapped_column(server_default="pending", index=True)
     attempts: Mapped[int] = mapped_column(server_default="0")
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.clock_timestamp())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.clock_timestamp()
+    )
 
 
 class Booking(Base):
@@ -133,7 +144,7 @@ class Message(Base):
     conversation_id: Mapped[UUID] = mapped_column(ForeignKey("conversation.id"))
     event_key: Mapped[str] = mapped_column(unique=True)
     direction: Mapped[str]
-    safe_text: Mapped[str]
+    text: Mapped[str]
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
@@ -153,9 +164,11 @@ class Delivery(Base):
     state: Mapped[str] = mapped_column(server_default="pending", index=True)
     attempts: Mapped[int] = mapped_column(server_default="0")
     provider_ref: Mapped[str | None]
-    ready_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.clock_timestamp())
+    ready_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.clock_timestamp()
+    )
     failure: Mapped[str | None]
-    __table_args__ = (Index("ix_delivery_provider_ref","provider_ref",unique=True),)
+    __table_args__ = (Index("ix_delivery_provider_ref", "provider_ref", unique=True),)
 
 
 class Admin(Base):

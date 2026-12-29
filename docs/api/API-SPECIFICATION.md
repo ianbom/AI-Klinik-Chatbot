@@ -18,12 +18,17 @@
 | GET /api/bookings/{key} | Detail berdasarkan UUID atau kode |
 | PATCH /api/bookings/{id} | Kirim `status` akhir atau `doctor, day, hour` untuk pindah jadwal |
 | GET /api/bookings/export | CSV seluruh baris sesuai filter booking |
-| GET /api/conversations | Daftar nomor tersamarkan dan pesan terakhir |
-| GET /api/conversations/{id}/messages | Riwayat tersaring dengan status notifikasi |
-| GET, PUT /api/settings | `name, info, greeting` |
+| GET /api/conversations | Daftar nomor lengkap (+62) dan pesan terakhir |
+| GET /api/conversations/{id}/messages | Riwayat lengkap termasuk informasi pasien dengan status notifikasi |
+| GET, PUT /api/settings | `name, info, greeting, enabled`. GET juga memuat `worker, connected` |
 
 ID menggunakan UUID. Tanggal menggunakan YYYY-MM-DD. Daftar berpaginasi memakai `page` mulai 1 dan `limit` sampai 100, dengan respons `items, total`. Untuk tabel admin gunakan `sort` sesuai kolom yang dapat diurutkan dan `desc=true` untuk urutan menurun. Pencarian nama atau NIK lengkap pasien serta nomor percakapan dikirim melalui `X-Search` dengan encodeURIComponent agar tidak masuk URL.
 
 Galat mengembalikan `code, message, request_id`. 401 sesi tidak sah, 403 asal atau token tidak sah, 404 data hilang, 409 konflik, 422 input invalid, 429 batas login, 503 penyimpanan tidak tersedia.
 
-Notifikasi disimpan dengan status `pending`. Webhook, pengiriman WhatsApp dan model AI belum aktif.
+## Webhook khusus port 8003
+
+- `POST /webhooks/fonnte/{secret}` menerima JSON device, sender, message, inboxid dan timestamp. Respons 200 mengakui penerimaan atau pengabaian pesan.
+- `POST /webhooks/fonnte/status/{secret}` menerima device, id dan status atau state.
+
+Secret salah menghasilkan 404, perangkat salah 403, JSON rusak 400, payload di atas 64 KiB 413 dan lebih dari 40 pesan unik per menit per percakapan 429.

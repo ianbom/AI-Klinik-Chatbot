@@ -7,7 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 
 from ..core.config import WIB
-from ..core.security import cipher, keyed
+from ..core.security import cipher
 from ..models import (
     Booking,
     Conversation,
@@ -109,14 +109,14 @@ async def reserve(db, doctor, choice, ignore=None):
     return slot
 
 
-def notify(db, booking, conversation_id, body, safe=None):
+def notify(db, booking, conversation_id, body):
     event = str(uuid4())
     db.add(
         Message(
             conversation_id=conversation_id,
             event_key=event,
             direction="out",
-            safe_text=safe if safe is not None else body,
+            text=body,
         )
     )
     db.add(
@@ -163,18 +163,17 @@ async def doctor_lock(db, ids):
     )
     return {d.id: d for d in doctors}
 
+
 async def conversation(db, phone):
     number = "62" + phone.removeprefix("+").removeprefix("62").removeprefix("0")
-    stmt = insert(Conversation).values(
-        phone_key=keyed(number), phone_cipher=cipher.encrypt(number.encode())
-    )
-    cid = await db.scalar(
+    stmt = insert(Conversation).values(phone=number)
+    return await db.scalar(
         stmt.on_conflict_do_update(
-            index_elements=[Conversation.phone_key],
-            set_={"phone_cipher": stmt.excluded.phone_cipher},
+            index_elements=[Conversation.phone],
+            set_={"phone": stmt.excluded.phone},
         ).returning(Conversation.id)
     )
-    return cid
+
 
 async def create_confirmed(db, draft, patient, slot, doctor, choice):
     b = Booking(
@@ -189,6 +188,8 @@ async def create_confirmed(db, draft, patient, slot, doctor, choice):
         db,
         b,
         draft.conversation_id,
-        f"Booking {b.code} terkonfirmasi untuk {doctor.name}, {choice.day} pukul {choice.hour} WIB.",
+        f"✅ *Booking terkonfirmasi, Kak!*\n\nKode booking: *{b.code}*\n"
+        f"Dokter: {doctor.name}\nTanggal: {choice.day:%d/%m/%Y}\nJam: {choice.hour} WIB\n\n"
+        "Simpan kode ini ya, Kak. Kirim kembali kodenya untuk mengecek booking.",
     )
     return b

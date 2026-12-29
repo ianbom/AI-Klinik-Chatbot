@@ -90,10 +90,27 @@ Table patient {
 
 Table conversation {
   id uuid [pk, default: `gen_random_uuid()`, note: 'ID percakapan untuk menghubungkan riwayat pesan, draf dan checkpoint LangGraph.']
-  phone_key bytea [not null, unique, note: 'Nilai unik yang dihitung dari nomor WhatsApp dengan kunci rahasia untuk mengenali pemesan.']
-  phone_cipher bytea [not null, note: 'Nomor WhatsApp terenkripsi yang digunakan saat mengirim balasan dan notifikasi.']
+  phone text [not null, unique, note: 'Nomor lengkap pemesan dalam format 62 untuk pencarian, pengiriman dan verifikasi booking.']
 
   Note: 'Mengelompokkan pesan dan draf per nomor WhatsApp pemesan. Satu pemesan dapat mendaftarkan beberapa pasien.'
+}
+
+Table inbox {
+  media_type text [note: 'Jenis lampiran masuk jika ada. Berkas tidak disimpan.']
+  id uuid [pk, default: `gen_random_uuid()`, note: 'ID internal pesan masuk untuk pemrosesan worker.']
+  conversation_id uuid [not null, ref: > conversation.id, note: 'Percakapan pemilik pesan dan draf terkait.']
+  event_key text [unique, not null, note: 'Kunci deduplikasi webhook untuk mencegah pemrosesan ganda.']
+  payload_cipher bytea [not null, note: 'Teks masuk terenkripsi untuk diproses worker.']
+  state text [not null, default: 'pending', note: 'Tahap antrean pesan masuk, selesai, ditahan atau gagal.']
+  attempts int [not null, default: 0, note: 'Jumlah kegagalan pemrosesan event.']
+  created_at timestamptz [not null, default: `clock_timestamp()`, note: 'Waktu penerimaan untuk urutan kerja dan batas pesan.']
+
+  indexes {
+    conversation_id
+    state
+  }
+
+  Note: 'Antrean persisten webhook WhatsApp sebelum diproses LangGraph.'
 }
 
 Table draft {
@@ -110,7 +127,7 @@ Table draft {
     slot_id
   }
 
-  Note: 'Menyimpan progres pemesanan agar pasien dapat melanjutkan pengisian setelah percakapan terputus.'
+  Note: 'Indeks unik parsial membatasi satu draf aktif per percakapan. Menyimpan progres pemesanan agar pasien dapat melanjutkan pengisian setelah percakapan terputus.'
 }
 
 Table booking {
@@ -142,14 +159,14 @@ Table message {
   conversation_id uuid [not null, ref: > conversation.id, note: 'Percakapan tempat pesan diterima atau dikirim.']
   event_key text [not null, unique, note: 'Kunci unik untuk mencegah pencatatan ulang pesan yang sama saat event diproses kembali.']
   direction text [not null, note: 'Menunjukkan apakah pesan masuk dari pemesan atau keluar dari chatbot.']
-  safe_text text [not null, note: 'Teks pesan setelah data pribadi disamarkan.']
+  text text [not null, note: 'Isi pesan asli termasuk identitas, baris baru dan caption. Lampiran diawali label jenis.']
   created_at timestamptz [not null, default: `now()`, note: 'Waktu pencatatan pesan untuk mengurutkan riwayat percakapan.']
 
   indexes {
     (conversation_id, created_at)
   }
 
-  Note: 'Menyimpan riwayat pesan WhatsApp yang sudah disamarkan untuk konteks chatbot dan peninjauan admin.'
+  Note: 'Menyimpan riwayat pesan WhatsApp lengkap untuk pencarian dan peninjauan admin.'
 }
 
 Table delivery {
@@ -160,7 +177,9 @@ Table delivery {
   payload_cipher bytea [not null, note: 'Isi pesan terenkripsi yang disiapkan untuk dikirim melalui Fonnte.']
   state text [not null, default: 'pending', note: 'Status pemrosesan pengiriman. Nilai awal pending berarti menunggu pengiriman.']
   attempts int [not null, default: 0, note: 'Jumlah percobaan pengiriman untuk mengendalikan pengiriman ulang.']
-  provider_ref text [note: 'Referensi dari Fonnte untuk melacak hasil pengiriman jika tersedia.']
+  ready_at timestamptz [not null, default: `clock_timestamp()`, note: 'Waktu paling awal worker boleh mencoba pengiriman.']
+  failure text [note: 'Kode penyebab kegagalan atau penahanan tanpa isi pesan.']
+  provider_ref text [unique, note: 'Referensi dari Fonnte untuk melacak hasil pengiriman jika tersedia.']
 
   indexes {
     booking_id
@@ -207,6 +226,9 @@ Table audit {
 }
 
 Table settings {
+  chatbot_enabled boolean [not null, default: false, note: 'Sakelar penerimaan dan pemrosesan pesan WhatsApp.']
+  worker_seen_at timestamptz [note: 'Waktu laporan worker terakhir untuk indikator kesehatan dashboard.']
+  device_connected boolean [not null, default: false, note: 'Hasil pemeriksaan terakhir koneksi perangkat Fonnte.']
   id uuid [pk, default: `gen_random_uuid()`, note: 'ID baris konfigurasi klinik.']
   clinic_name text [not null, note: 'Nama klinik yang digunakan dalam komunikasi dengan pasien.']
   public_info text [not null, note: 'Informasi publik klinik yang boleh disampaikan chatbot kepada pasien.']

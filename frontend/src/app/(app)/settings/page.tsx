@@ -12,12 +12,18 @@ import {
 import { useThemeConfig } from "@/components/theme-customizer";
 import { PageHeader } from "@/components/page-header";
 import { Field } from "@/clinic/ui";
-import { useClinic, useMutation } from "@/clinic/store";
+import type { Settings as ClinicSettings } from "@/clinic/model";
+import { useClinic, useMutation, useResource } from "@/clinic/store";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { IconBuildingHospital, IconPalette } from "@tabler/icons-react";
 export default function Settings() {
   const { data } = useClinic();
   const { save, busy } = useMutation();
+  const { value: connection } = useResource<ClinicSettings>(
+    "settings",
+    "",
+    15000,
+  );
   const [tab, set] = useState("Klinik");
   const { setOpen } = useThemeConfig();
   return (
@@ -61,10 +67,15 @@ export default function Settings() {
                     const fields = new FormData(e.currentTarget);
                     const settings = {
                       name: String(fields.get("name")).trim(),
+                      enabled: fields.has("enabled"),
                       info: String(fields.get("info")).trim(),
                       greeting: String(fields.get("greeting")).trim(),
                     };
-                    if (Object.values(settings).some((s) => !s))
+                    if (
+                      [settings.name, settings.greeting, settings.info].some(
+                        (s) => !s,
+                      )
+                    )
                       return toast.error("Semua bidang wajib diisi.");
                     void save(
                       "settings",
@@ -89,6 +100,25 @@ export default function Settings() {
                     name="greeting"
                     defaultValue={data.settings.greeting}
                   />
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4 text-sm">
+                    <label className="flex items-center gap-2 font-medium">
+                      <input
+                        type="checkbox"
+                        name="enabled"
+                        defaultChecked={data.settings.enabled}
+                      />{" "}
+                      Chatbot WhatsApp aktif
+                    </label>
+                    <span role="status" className="text-muted-foreground">
+                      {!connection
+                        ? "Memeriksa koneksi…"
+                        : !connection.worker
+                          ? "Worker tidak aktif"
+                          : connection.connected
+                            ? "Fonnte terhubung"
+                            : "Fonnte tidak terhubung"}
+                    </span>
+                  </div>
                   <Button disabled={busy} className="justify-self-end">
                     Simpan perubahan
                   </Button>

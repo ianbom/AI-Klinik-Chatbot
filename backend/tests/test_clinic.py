@@ -1,24 +1,9 @@
 import asyncio
-import os
 from datetime import datetime, timedelta
-from pathlib import Path
 from uuid import uuid4
 
 import httpx
-from dotenv import dotenv_values
 from sqlalchemy import text
-from sqlalchemy.engine import make_url
-
-if os.getenv("DATABASE_URL"):
-    raise RuntimeError(
-        "Unset DATABASE_URL before tests. Tests use the dedicated local database."
-    )
-local = make_url(dotenv_values(Path(__file__).parents[1] / ".env")["DATABASE_URL"])
-if local.host != "localhost" or local.database != "ai-klinik-chatbot":
-    raise RuntimeError("Local tests only")
-os.environ["DATABASE_URL"] = local.set(
-    database="ai-klinik-chatbot-test"
-).render_as_string(hide_password=False)
 
 
 async def test_clinic():
@@ -147,6 +132,7 @@ async def test_clinic():
         await req("PATCH", url, json={"status": "cancelled"})
         await req("PATCH", url, 409, json={"status": "completed"})
         chats = await req("GET", "conversations")
+        assert chats["items"][0]["phone"] == "+6280000000000"
         messages = await req(
             "GET", "conversations/" + chats["items"][0]["id"] + "/messages"
         )
@@ -177,6 +163,8 @@ if __name__ == "__main__":
 
     from app.core.database import engine
     from app.main import app
+
+    from . import conftest as _config  # noqa: F401
 
     @app.get("/test-database")
     async def test_database_name():

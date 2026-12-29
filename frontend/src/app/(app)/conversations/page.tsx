@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { IconArrowLeft, IconMessageCircle } from "@tabler/icons-react";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -13,17 +13,30 @@ export default function Conversations() {
   const [query, search] = useState("");
   const [page, setPage] = useState(1);
   const [messagesPage, older] = useState(1);
-  const chats = useResource<Page<Chat>>("conversations?page=" + page, query);
+  const chats = useResource<Page<Chat>>(
+    "conversations?page=" + page,
+    query,
+    5000,
+  );
   const list = chats.value?.items ?? [];
   const current = list.find((c) => c.id === phone) ?? list[0];
   const thread = useResource<Page<Message>>(
     current
       ? "conversations/" + current.id + "/messages?page=" + messagesPage
       : "",
+    "",
+    5000,
   );
   const messages = thread.value?.items ?? [];
+  const scroll = useCallback(
+    (el: HTMLDivElement | null) => {
+      if (el && messagesPage === 1 && messages.length)
+        el.scrollTop = el.scrollHeight;
+    },
+    [messagesPage, messages.length],
+  );
   return (
-    <Card className="grid h-[calc(100dvh-9rem)] grid-cols-1 grid-rows-1 overflow-hidden p-0 md:grid-cols-[320px_1fr]">
+    <Card className="grid h-[calc(100dvh-9rem)] grid-cols-1 grid-rows-1 overflow-hidden p-0 md:grid-cols-[320px_minmax(0,1fr)]">
       <div
         className={cn(
           "min-h-0 flex-col border-r md:flex",
@@ -72,7 +85,7 @@ export default function Conversations() {
                   {c.phone}
                   <small>{c.time}</small>
                 </span>
-                <span className="truncate text-xs text-muted-foreground">
+                <span className="line-clamp-2 text-xs whitespace-pre-wrap text-muted-foreground [overflow-wrap:anywhere]">
                   {c.text}
                 </span>
               </span>
@@ -139,10 +152,8 @@ export default function Conversations() {
           </div>
           <div
             className="flex-1 space-y-3 overflow-y-auto p-4"
-            key={current.phone}
-            ref={(el) => {
-              if (el) el.scrollTop = el.scrollHeight;
-            }}
+            key={current.id}
+            ref={scroll}
           >
             {messages.map((m, i) => (
               <div key={i}>
@@ -159,7 +170,9 @@ export default function Conversations() {
                       : "ml-auto rounded-br-sm bg-primary text-primary-foreground",
                   )}
                 >
-                  {m.text}
+                  <div className="whitespace-pre-wrap [overflow-wrap:anywhere]">
+                    {m.text}
+                  </div>
                   <p className="mt-1 text-right text-[11px] opacity-80">
                     {m.time.slice(11)} WIB {m.delivery && "· " + m.delivery}
                   </p>

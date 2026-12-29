@@ -7,7 +7,7 @@ from sqlalchemy import distinct, func, select
 
 from ..core.config import WIB
 from ..core.database import DB
-from ..core.security import User, audit, authorized, cipher
+from ..core.security import User, audit, authorized
 from ..models import (
     Audit,
     Booking,
@@ -198,15 +198,26 @@ async def settings(db: DB):
     row = await db.scalar(select(Settings))
     if not row:
         raise HTTPException(503, "Jalankan seeder klinik.")
-    online=bool(row.worker_seen_at and datetime.now(WIB)-row.worker_seen_at<timedelta(seconds=100))
-    return {"name": row.clinic_name, "info": row.public_info, "greeting": row.greeting,"enabled":row.chatbot_enabled,"worker":online,"connected":online and row.device_connected}
+    online = bool(
+        row.worker_seen_at
+        and datetime.now(WIB) - row.worker_seen_at < timedelta(seconds=100)
+    )
+    return {
+        "name": row.clinic_name,
+        "info": row.public_info,
+        "greeting": row.greeting,
+        "enabled": row.chatbot_enabled,
+        "worker": online,
+        "connected": online and row.device_connected,
+    }
 
 
 @router.put("/settings")
 async def edit_settings(data: SettingsInput, admin: User, db: DB):
     row = await db.scalar(select(Settings).with_for_update())
     row.clinic_name, row.public_info, row.greeting = data.name, data.info, data.greeting
-    if data.enabled is not None:row.chatbot_enabled=data.enabled
+    if data.enabled is not None:
+        row.chatbot_enabled = data.enabled
     audit(db, admin, "Menyimpan pengaturan klinik")
     return data
 
@@ -234,41 +245,31 @@ async def conversations(
     limit: int = Query(30, ge=1, le=100),
 ):
     last = (
-        select(Message.conversation_id, Message.safe_text, Message.created_at)
+        select(Message.conversation_id, Message.text, Message.created_at)
         .distinct(Message.conversation_id)
         .order_by(Message.conversation_id, Message.created_at.desc())
         .subquery()
     )
     stmt = (
-        select(Conversation, last.c.safe_text, last.c.created_at)
+        select(Conversation, last.c.text, last.c.created_at)
         .join(last, Conversation.id == last.c.conversation_id)
         .order_by(last.c.created_at.desc(), Conversation.id)
     )
-    items = []
     q = decode_search(search).replace(" ", "").lstrip("+")
     if q.startswith("0"):
         q = "62" + q[1:]
     if q:
-        # ponytail: pencarian sebagian nomor terenkripsi memerlukan pemindaian untuk satu klinik.
-        rows = await db.execute(stmt)
-    else:
-        total, rows = await page(db, stmt, index, limit)
-    for conv, body, dt in rows:
-        number = cipher.decrypt(conv.phone_cipher).decode()
-        if q in number:
-            items.append(
-                {
-                    "id": conv.id,
-                    "phone": "+" + number[:4] + " •••• " + number[-4:],
-                    "text": body,
-                    "time": dt.astimezone(WIB).strftime("%H:%M"),
-                }
-            )
-    if q:
-        return {
-            "items": items[(index - 1) * limit : index * limit],
-            "total": len(items),
+        stmt = stmt.where(Conversation.phone.contains(q, autoescape=True))
+    total, rows = await page(db, stmt, index, limit)
+    items = [
+        {
+            "id": conv.id,
+            "phone": "+" + conv.phone,
+            "text": body,
+            "time": dt.astimezone(WIB).strftime("%H:%M"),
         }
+        for conv, body, dt in rows
+    ]
     return {"items": items, "total": total}
 
 
@@ -296,11 +297,21 @@ async def messages(
                 [
                     {
                         "incoming": m.direction == "in",
-                        "text": m.safe_text,
+                        "text": m.text,
                         "time": m.created_at.astimezone(WIB).isoformat(
                             timespec="minutes"
                         )[:16],
-                        "delivery": {"pending":"Belum dikirim","held":"Ditahan","processing":"Diproses","accepted":"Diterima Fonnte","sent":"Terkirim","delivered":"Diterima","read":"Dibaca","failed":"Gagal","unknown":"Belum pasti"}.get(state,state),
+                        "delivery": {
+                            "pending": "Belum dikirim",
+                            "held": "Ditahan",
+                            "processing": "Diproses",
+                            "accepted": "Diterima Fonnte",
+                            "sent": "Terkirim",
+                            "delivered": "Diterima",
+                            "read": "Dibaca",
+                            "failed": "Gagal",
+                            "unknown": "Belum pasti",
+                        }.get(state, state),
                     }
                     for m, state in rows
                 ]

@@ -95,7 +95,14 @@ export type Page<T> = {
   summary: Record<string, number>;
   counts: Partial<Record<Status, number>>;
 };
-export type Settings = { name: string; info: string; greeting: string };
+export type Settings = {
+  name: string;
+  info: string;
+  greeting: string;
+  enabled: boolean;
+  worker: boolean;
+  connected: boolean;
+};
 export type Activity = {
   id: string;
   action: string;

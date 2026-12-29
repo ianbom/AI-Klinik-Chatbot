@@ -27,6 +27,7 @@ erDiagram
   doctor ||--o{ slot : menyediakan
   slot ||--o{ booking : riwayat
   patient ||--o{ booking : menerima
+  conversation ||--o{ inbox : menerima
   conversation ||--o{ draft : memulai
   slot |o--o{ draft : dipilih
   draft ||--o| booking : menghasilkan

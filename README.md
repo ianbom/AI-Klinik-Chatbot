@@ -4,7 +4,7 @@ Pasien mencari dokter dan memesan slot lewat WhatsApp. Satu admin memantau opera
 
 ## Status dan lingkungan
 
-[Dashboard Next.js](frontend/README.md) terhubung ke [FastAPI dan PostgreSQL](backend/README.md). Jalankan backend di port 8002 dan frontend di port 3000. Login admin wajib. Notifikasi tercatat tanpa pengiriman. Workflow chatbot masih direncanakan.
+[Dashboard Next.js](frontend/README.md) terhubung ke [FastAPI dan PostgreSQL](backend/README.md). Jalankan backend di port 8002 dan frontend di port 3000. Login admin wajib. Webhook WhatsApp memakai port 8003. Ikuti [panduan worker, ngrok dan Fonnte](backend/README.md#whatsapp-lokal).
 
 ## Persiapan lokal
 

@@ -6,9 +6,11 @@ Konfigurasi server tanpa nilai rahasia. Saat startup, validasi isian wajib dan h
 | --- | --- |
 | DATABASE_URL | Backend dan worker dengan hak minimum |
 | ADMIN_LOGIN, ADMIN_PASSWORD | Inisialisasi satu akun admin |
-| FONNTE_TOKEN (ditunda) | Pengiriman WhatsApp server |
-| DEEPSEEK_API_KEY, DEEPSEEK_MODEL (ditunda) | Adapter DeepSeek Flash |
-| DATA_ENCRYPTION_KEY, LOOKUP_KEY | Enkripsi nomor WhatsApp, draf dan pesan keluar serta pencarian nomor WhatsApp |
+| FONNTE_TOKEN, FONNTE_DEVICE | Pengiriman WhatsApp server |
+| FONNTE_WEBHOOK_SECRET | Secret URL acak minimal 32 karakter |
+| CHATBOT_TEST_MODE, CHATBOT_ALLOWED_NUMBERS | Mode uji aktif secara bawaan, daftar nomor format 62 dipisah koma |
+| DEEPSEEK_API_KEY, DEEPSEEK_MODEL | Adapter deepseek-flash |
+| DATA_ENCRYPTION_KEY, LOOKUP_KEY | Enkripsi draf dan antrean, deduplikasi webhook, perlindungan CSRF |
 | APP_ORIGIN | Pemeriksaan asal browser |
 | API_INTERNAL_URL | Server Next.js |
 

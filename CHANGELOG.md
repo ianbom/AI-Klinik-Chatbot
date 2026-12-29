@@ -6,6 +6,8 @@ Format mengikuti Keep a Changelog.
 
 ### Added
 
+- 2026-12-29 — Chatbot WhatsApp, webhook Fonnte, worker LangGraph, DeepSeek Flash dan status pengiriman di dashboard.
+
 - 2026-12-29 — [API FastAPI](backend/README.md), migrasi PostgreSQL, login admin, seeder lima dokter dan pengujian integrasi pada database terpisah.
 
 - 2026-12-29 — [Dashboard demo Next.js](frontend/README.md) dengan tujuh halaman admin, login simulasi, data per tab dan tes Playwright untuk alur klinik.

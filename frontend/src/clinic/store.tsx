@@ -121,7 +121,7 @@ export function Loading({
     />
   );
 }
-export function useResource<T>(path: string, search = "") {
+export function useResource<T>(path: string, search = "", interval = 0) {
   const { revision } = useClinic();
   const [result, set] = useState<{ key: string; data?: T; error?: string }>();
   const [count, retry] = useReducer((x) => x + 1, 0);
@@ -139,8 +139,21 @@ export function useResource<T>(path: string, search = "") {
       .catch((e) => {
         if (!controller.signal.aborted) set({ key, error: message(e) });
       });
-    return () => controller.abort();
-  }, [path, search, revision, key, count]);
+    const timer = interval
+      ? window.setTimeout(() => {
+          if (!document.hidden) retry();
+          else
+            document.addEventListener("visibilitychange", retry, {
+              once: true,
+            });
+        }, interval)
+      : undefined;
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", retry);
+    };
+  }, [path, search, revision, key, count, interval]);
   const current = result?.key === key ? result : undefined;
   return {
     value: current?.data,
