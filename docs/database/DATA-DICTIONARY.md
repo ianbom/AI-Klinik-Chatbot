@@ -4,13 +4,12 @@ Setiap tabel memakai `id uuid` PK otomatis. Semua kolom wajib kecuali bertanda ?
 
 | Tabel | Kolom dan tipe | Integritas |
 | --- | --- | --- |
-| specialty | name text | Unik |
-| doctor | specialty_id, name text, profile text, active boolean default true | Filter spesialisasi |
+| doctor | specialty text, name text, profile text, active boolean default true | Indeks specialty untuk filter spesialisasi |
 | weekly_slot | doctor_id, weekday smallint, start_time time | Hari ISO 1–7, unik per dokter, hari, jam |
 | exception_day | doctor_id, day date, closed boolean | Unik per dokter dan tanggal |
 | special_slot | exception_day_id, start_time time | Unik per pengecualian dan jam |
 | slot | doctor_id, starts_at timestamptz | Unik per dokter dan awal, akhir dihitung 60 menit |
-| patient | nik_key bytea, identity_cipher bytea, version int default 1 | Indeks pencarian NIK berkunci unik, lima isian terenkripsi |
+| patient | nik text, name text, gender text, birth_date text, address text, version int default 1 | NIK unik 16 digit, tanggal lahir YYYY-MM-DD. Lima isian disimpan sebagai teks biasa. |
 | conversation | phone_key bytea, phone_cipher bytea | Kunci pencarian nomor unik dan nomor terenkripsi |
 | draft | conversation_id, slot_id?, payload_cipher bytea, step text, revision int default 1, approved_revision int? | Payload berisi isian dan pilihan koreksi. Awal berupa objek kosong terenkripsi |
 | booking | draft_id, patient_id, slot_id, code text, status text default confirmed, affected boolean default false | draft_id dan code masing-masing unik, empat status K07 |
@@ -21,4 +20,4 @@ Setiap tabel memakai `id uuid` PK otomatis. Semua kolom wajib kecuali bertanda ?
 | audit | admin_id, action text, target text, created_at timestamptz default now() | Tanpa isi identitas |
 | settings | clinic_name text, public_info text, greeting text | Satu baris |
 
-`settings` berdiri sendiri. Enkripsi memakai pustaka standar dan kunci terpisah dari DB. Jangan gunakan hash polos untuk NIK atau nomor telepon.
+`settings` berdiri sendiri. Enkripsi nomor WhatsApp, draf dan pesan keluar memakai kunci terpisah dari DB. Jangan gunakan hash polos untuk nomor telepon.

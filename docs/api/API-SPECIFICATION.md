@@ -8,10 +8,8 @@ JSON untuk admin. Kecuali login, semua rute `/api/` memerlukan sesi admin. Mutas
 | POST /api/session | login, password | 200 akun dan cookie |
 | DELETE /api/session | Cookie aktif | 204 sesi dicabut |
 | GET /api/overview | from, to tanggal lokal | 200 jumlah dokter, pasien, booking per hari dan status |
-| GET, POST /api/specialties | Filter atau name | 200 daftar atau 201 spesialisasi |
-| PATCH /api/specialties/{id} | name | 200 hasil |
-| GET, POST /api/doctors | Filter atau name, specialty_id, profile | 200 daftar atau 201 dokter |
-| PATCH /api/doctors/{id} | Kolom profil atau active | 200 hasil |
+| GET, POST /api/doctors | Filter specialty atau name, specialty, profile | 200 daftar atau 201 dokter |
+| PATCH /api/doctors/{id} | name, specialty, profile atau active | 200 hasil |
 | GET /api/doctors/{id}/schedule | from, to | 200 pola, pengecualian, slot dan dampak |
 | PUT /api/doctors/{id}/schedule | weekly, exceptions, preview | 200 booking terdampak, preview tidak menulis |
 | GET /api/patients | Filter | 200 daftar tersamarkan |

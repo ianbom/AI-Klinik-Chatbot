@@ -8,7 +8,7 @@ Nama usulan tanpa nilai rahasia. Saat startup, validasi isian wajib dan hentikan
 | CLINIC_TIMEZONE | Asia/Jakarta |
 | FONNTE_TOKEN | Pengiriman WhatsApp server |
 | DEEPSEEK_API_KEY, DEEPSEEK_MODEL | Adapter DeepSeek Flash |
-| DATA_ENCRYPTION_KEY, LOOKUP_KEY | Perlindungan identitas dan pencarian |
+| DATA_ENCRYPTION_KEY, LOOKUP_KEY | Enkripsi nomor WhatsApp, draf dan pesan keluar serta pencarian nomor WhatsApp |
 | APP_ORIGIN | Pemeriksaan asal browser |
 | API_INTERNAL_URL | Server Next.js |
 

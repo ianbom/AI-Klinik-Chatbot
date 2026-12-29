@@ -4,7 +4,7 @@ Pasien mencari dokter dan memesan slot lewat WhatsApp. Satu admin memantau opera
 
 ## Status dan lingkungan
 
-BMAD Core Tools dan Method 7.1.0 terpasang untuk Codex. Aplikasi, manifest, skema fisik PostgreSQL, migrasi, server, build dan tes aplikasi belum tersedia. [Struktur target](docs/architecture/PROJECT-STRUCTURE.md) mencakup FastAPI, LangGraph, LangChain Core, DeepSeek Flash, Fonnte dan Next.js.
+[Frontend demo Next.js](frontend/README.md) tersedia dengan data sintetis per tab. Jalankan `npm ci` lalu `npm run dev` dari `frontend/`. BMAD Core Tools dan Method 7.1.0 terpasang untuk Codex. Backend, PostgreSQL dan integrasi WhatsApp serta AI masih [direncanakan](docs/architecture/PROJECT-STRUCTURE.md).
 
 ## Persiapan lokal
 

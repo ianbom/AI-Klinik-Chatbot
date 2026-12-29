@@ -1,6 +1,6 @@
 # Rencana verifikasi
 
-**Direncanakan.** Belum ada test runner aplikasi. Gunakan data sintetis dan tiruan penyedia. Jalankan uji transaksi pada PostgreSQL.
+[Tes Playwright demo](../../frontend/tests/demo.mjs) menggunakan data sintetis. Ikuti [petunjuk lokal](../../frontend/README.md). Uji transaksi PostgreSQL, keamanan server dan integrasi penyedia masih direncanakan.
 
 | Cakupan | Pemeriksaan |
 | --- | --- |

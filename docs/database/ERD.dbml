@@ -1,0 +1,214 @@
+Project booking_clinic_chatbot {
+  database_type: 'PostgreSQL'
+  Note: 'Klinik satu cabang. Jadwal lokal Asia/Jakarta. Tabel checkpoint dikelola LangGraph.'
+}
+
+Table doctor {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'ID dokter yang menghubungkan profil dengan jadwal dan slot konsultasi.']
+  specialty text [not null, note: 'Nama spesialisasi dokter untuk tampilan profil dan pencarian layanan.']
+  name text [not null, note: 'Nama dokter yang ditampilkan kepada pasien.']
+  profile text [not null, note: 'Deskripsi publik dokter sebagai sumber jawaban chatbot.']
+  active boolean [not null, default: true, note: 'Menentukan apakah dokter masih aktif menerima pemesanan.']
+
+  indexes {
+    specialty
+  }
+
+  Note: 'Menyimpan profil dokter yang digunakan chatbot dan dashboard untuk menampilkan informasi praktik.'
+}
+
+Table weekly_slot {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'ID satu entri jadwal mingguan.']
+  doctor_id uuid [not null, ref: > doctor.id, note: 'Dokter yang bertugas pada jam rutin ini.']
+  weekday smallint [not null, note: 'Hari praktik menurut standar ISO, dari 1 untuk Senin hingga 7 untuk Minggu.']
+  start_time time [not null, note: 'Jam mulai konsultasi rutin dalam WIB.']
+
+  checks {
+    `weekday BETWEEN 1 AND 7`
+  }
+  indexes {
+    (doctor_id, weekday, start_time) [unique]
+  }
+
+  Note: 'Menentukan pola praktik yang berulang setiap minggu. Setiap baris mewakili satu slot rutin.'
+}
+
+Table exception_day {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'ID pengecualian yang menghubungkan tanggal dengan jam pengganti.']
+  doctor_id uuid [not null, ref: > doctor.id, note: 'Dokter yang jadwalnya berubah.']
+  day date [not null, note: 'Tanggal lokal saat pengecualian berlaku.']
+  closed boolean [not null, note: 'Jika benar, dokter libur sepanjang hari. Jika salah, gunakan jam dari special_slot.']
+
+  indexes {
+    (doctor_id, day) [unique]
+  }
+
+  Note: 'Mengganti jadwal mingguan seorang dokter pada tanggal tertentu untuk mengatur libur atau perubahan jam praktik.'
+}
+
+Table special_slot {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'ID satu jam praktik pengganti.']
+  exception_day_id uuid [not null, ref: > exception_day.id, note: 'Rujukan ke tanggal dan dokter yang mendapat jadwal pengganti.']
+  start_time time [not null, note: 'Jam mulai konsultasi pengganti dalam WIB.']
+
+  indexes {
+    (exception_day_id, start_time) [unique]
+  }
+
+  Note: 'Menyimpan jam praktik pengganti pada tanggal pengecualian saat dokter tetap praktik.'
+}
+
+Table slot {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'ID slot yang dipilih dalam draf dan dicatat pada booking.']
+  doctor_id uuid [not null, ref: > doctor.id, note: 'Dokter yang melayani konsultasi.']
+  starts_at timestamptz [not null, note: 'Waktu mulai konsultasi berdurasi 60 menit. Periksa kembali jadwal efektif saat konfirmasi.']
+
+  indexes {
+    (doctor_id, starts_at) [unique]
+  }
+
+  Note: 'Mewakili jadwal konsultasi dokter pada tanggal dan jam tertentu. Satu slot menampung satu booking aktif.'
+}
+
+Table patient {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'ID internal pasien untuk menelusuri booking tanpa menggunakan NIK secara langsung.']
+  nik text [not null, unique, note: 'NIK 16 digit untuk mencocokkan pasien lama dan mencegah data ganda.']
+  name text [not null, note: 'Nama lengkap pasien untuk identifikasi dan ringkasan booking.']
+  gender text [not null, note: 'Jenis kelamin pasien untuk pencocokan identitas.']
+  birth_date text [not null, note: 'Tanggal lahir pasien dalam format YYYY-MM-DD untuk verifikasi identitas.']
+  address text [not null, note: 'Alamat pasien yang tercatat. Perbedaan saat booking ulang tidak mengubah alamat ini.']
+  version int [not null, default: 1, note: 'Nomor versi untuk mendeteksi perubahan identitas sejak data terakhir diperiksa.']
+
+  checks {
+    `nik ~ '^[0-9]{16}$'`
+    `birth_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'`
+  }
+
+  Note: 'Menyimpan satu identitas per NIK agar riwayat kunjungan pasien tetap terhubung meskipun pemesan berbeda.'
+}
+
+Table conversation {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'ID percakapan untuk menghubungkan riwayat pesan, draf dan checkpoint LangGraph.']
+  phone_key bytea [not null, unique, note: 'Nilai unik yang dihitung dari nomor WhatsApp dengan kunci rahasia untuk mengenali pemesan.']
+  phone_cipher bytea [not null, note: 'Nomor WhatsApp terenkripsi yang digunakan saat mengirim balasan dan notifikasi.']
+
+  Note: 'Mengelompokkan pesan dan draf per nomor WhatsApp pemesan. Satu pemesan dapat mendaftarkan beberapa pasien.'
+}
+
+Table draft {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'ID draf untuk memastikan satu proses pemesanan hanya menghasilkan satu booking.']
+  conversation_id uuid [not null, ref: > conversation.id, note: 'Percakapan asal yang menentukan pemilik draf.']
+  slot_id uuid [ref: > slot.id, note: 'Slot sementara yang dipilih. Kosong sebelum pemilihan dan belum menjamin ketersediaan.']
+  payload_cipher bytea [not null, note: 'Isian pasien dan pilihan koreksi identitas yang disimpan dalam bentuk terenkripsi.']
+  step text [not null, note: 'Tahap pemesanan yang menentukan pertanyaan atau tindakan berikutnya.']
+  revision int [not null, default: 1, note: 'Nomor revisi terkini yang bertambah saat isi draf berubah.']
+  approved_revision int [note: 'Revisi yang disetujui pemesan. Kosong sebelum persetujuan dan harus sama dengan revision saat booking dibuat.']
+
+  indexes {
+    conversation_id
+    slot_id
+  }
+
+  Note: 'Menyimpan progres pemesanan agar pasien dapat melanjutkan pengisian setelah percakapan terputus.'
+}
+
+Table booking {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'ID internal booking untuk pengelolaan admin dan pelacakan notifikasi.']
+  draft_id uuid [not null, unique, ref: - draft.id, note: 'Draf asal yang unik agar pengulangan konfirmasi tidak membuat booking ganda.']
+  patient_id uuid [not null, ref: > patient.id, note: 'Pasien yang akan menjalani konsultasi, termasuk bila dipesankan oleh keluarga.']
+  slot_id uuid [not null, ref: > slot.id, note: 'Slot konsultasi yang berlaku setelah konfirmasi atau pemindahan oleh admin.']
+  code text [not null, unique, note: 'Kode unik yang diberikan kepada pemesan untuk memeriksa status melalui nomor WhatsApp asal.']
+  status text [not null, default: 'confirmed', note: 'Status kunjungan, yaitu confirmed (terkonfirmasi), completed (selesai), cancelled (dibatalkan) atau no_show (tidak hadir).']
+  affected boolean [not null, default: false, note: 'Menandai booking yang memerlukan tindak lanjut admin akibat perubahan jadwal dokter.']
+
+  checks {
+    `status IN ('confirmed', 'completed', 'cancelled', 'no_show')`
+  }
+  indexes {
+    patient_id
+    slot_id
+  }
+
+  Note: '''Mencatat hasil pemesanan, pasien yang akan diperiksa, slot konsultasi dan status kunjungan.
+
+Tambahkan indeks parsial berikut dalam migrasi PostgreSQL agar satu slot hanya memiliki satu booking aktif.
+CREATE UNIQUE INDEX booking_confirmed_slot ON booking (slot_id) WHERE status = 'confirmed';'''
+}
+
+Table message {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'ID satu pesan dalam riwayat chat.']
+  conversation_id uuid [not null, ref: > conversation.id, note: 'Percakapan tempat pesan diterima atau dikirim.']
+  event_key text [not null, unique, note: 'Kunci unik untuk mencegah pencatatan ulang pesan yang sama saat event diproses kembali.']
+  direction text [not null, note: 'Menunjukkan apakah pesan masuk dari pemesan atau keluar dari chatbot.']
+  safe_text text [not null, note: 'Teks pesan setelah data pribadi disamarkan.']
+  created_at timestamptz [not null, default: `now()`, note: 'Waktu pencatatan pesan untuk mengurutkan riwayat percakapan.']
+
+  indexes {
+    (conversation_id, created_at)
+  }
+
+  Note: 'Menyimpan riwayat pesan WhatsApp yang sudah disamarkan untuk konteks chatbot dan peninjauan admin.'
+}
+
+Table delivery {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'ID satu tugas pengiriman pesan.']
+  booking_id uuid [ref: > booking.id, note: 'Booking terkait jika pesan berisi konfirmasi atau perubahan jadwal. Kosong untuk pesan umum.']
+  conversation_id uuid [not null, ref: > conversation.id, note: 'Percakapan yang menentukan nomor WhatsApp tujuan.']
+  event_key text [not null, unique, note: 'Kunci unik per kejadian dan tujuan untuk mencegah antrean pengiriman ganda.']
+  payload_cipher bytea [not null, note: 'Isi pesan terenkripsi yang disiapkan untuk dikirim melalui Fonnte.']
+  state text [not null, default: 'pending', note: 'Status pemrosesan pengiriman. Nilai awal pending berarti menunggu pengiriman.']
+  attempts int [not null, default: 0, note: 'Jumlah percobaan pengiriman untuk mengendalikan pengiriman ulang.']
+  provider_ref text [note: 'Referensi dari Fonnte untuk melacak hasil pengiriman jika tersedia.']
+
+  indexes {
+    booking_id
+    conversation_id
+    state
+  }
+
+  Note: 'Mengantrekan pesan keluar dan mencatat hasil pengiriman Fonnte agar kegagalan dapat ditindaklanjuti.'
+}
+
+Table admin {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'ID admin yang menghubungkan akun dengan sesi dan riwayat tindakan.']
+  login text [not null, unique, note: 'Nama pengguna unik untuk masuk ke dashboard.']
+  password_hash text [not null, note: 'Hash kata sandi untuk memverifikasi kredensial saat login.']
+
+  Note: 'Menyimpan kredensial satu akun pengelola dashboard klinik.'
+}
+
+Table session {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'ID internal satu sesi login.']
+  admin_id uuid [not null, ref: > admin.id, note: 'Akun admin yang memiliki sesi.']
+  token_hash bytea [not null, unique, note: 'Hash token sesi untuk mencocokkan cookie tanpa menyimpan token asli.']
+  expires_at timestamptz [not null, note: 'Batas waktu server menerima sesi untuk mengakses dashboard.']
+
+  indexes {
+    admin_id
+  }
+
+  Note: 'Mencatat sesi login admin agar server dapat memeriksa masa berlaku dan mencabut akses saat logout.'
+}
+
+Table audit {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'ID satu catatan aktivitas admin.']
+  admin_id uuid [not null, ref: > admin.id, note: 'Akun yang melakukan tindakan.']
+  action text [not null, note: 'Jenis tindakan yang dilakukan, misalnya memindahkan jadwal booking.']
+  target text [not null, note: 'Referensi objek yang diubah tanpa mencantumkan isi identitas pasien.']
+  created_at timestamptz [not null, default: `now()`, note: 'Waktu pencatatan tindakan untuk menelusuri urutan perubahan.']
+
+  indexes {
+    admin_id
+  }
+
+  Note: 'Mencatat tindakan admin agar perubahan data klinik dapat ditelusuri.'
+}
+
+Table settings {
+  id uuid [pk, default: `gen_random_uuid()`, note: 'ID baris konfigurasi klinik.']
+  clinic_name text [not null, note: 'Nama klinik yang digunakan dalam komunikasi dengan pasien.']
+  public_info text [not null, note: 'Informasi publik klinik yang boleh disampaikan chatbot kepada pasien.']
+  greeting text [not null, note: 'Teks salam yang digunakan chatbot untuk membuka percakapan.']
+
+  Note: 'Menyimpan konfigurasi satu klinik yang dikelola admin untuk digunakan chatbot.'
+}
