@@ -37,24 +37,8 @@ export default function AuthLayout({
               Kelola jadwal dokter, data pasien dan booking dalam satu
               dashboard.
             </p>
-            <footer className="text-sm text-white/70">
-              Demo klinik · Gunakan data sintetis
-            </footer>
           </blockquote>
-          <div className="flex gap-8 border-t border-white/15 pt-6 text-sm text-white/70">
-            {[
-              { source: "dokter", value: 12 },
-              { source: "pasien", value: 100 },
-              { source: "booking", value: 250 },
-            ].map((t) => (
-              <div key={t.source}>
-                <div className="text-2xl font-semibold text-white tabular-nums">
-                  {t.value}
-                </div>
-                {t.source} contoh
-              </div>
-            ))}
-          </div>
+          <div />
         </div>
       </div>
     </div>

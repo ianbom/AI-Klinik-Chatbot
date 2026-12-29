@@ -11,16 +11,13 @@ import {
 } from "@/components/ui/card";
 import { useThemeConfig } from "@/components/theme-customizer";
 import { PageHeader } from "@/components/page-header";
-import { Field, Confirm } from "@/clinic/ui";
-import { useClinic } from "@/clinic/store";
+import { Field } from "@/clinic/ui";
+import { useClinic, useMutation } from "@/clinic/store";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import {
-  IconBuildingHospital,
-  IconPalette,
-  IconDatabase,
-} from "@tabler/icons-react";
+import { IconBuildingHospital, IconPalette } from "@tabler/icons-react";
 export default function Settings() {
-  const { data, save, reset } = useClinic();
+  const { data } = useClinic();
+  const { save, busy } = useMutation();
   const [tab, set] = useState("Klinik");
   const { setOpen } = useThemeConfig();
   return (
@@ -40,10 +37,6 @@ export default function Settings() {
               <IconPalette />
               Tampilan
             </TabsTrigger>
-            <TabsTrigger value="Data demo">
-              <IconDatabase />
-              Data demo
-            </TabsTrigger>
           </TabsList>
         </div>
         <TabsContent value={tab}>
@@ -55,8 +48,6 @@ export default function Settings() {
                   {
                     Klinik: "Informasi publik yang digunakan chatbot.",
                     Tampilan: "Warna, tema dan tata letak sidebar.",
-                    "Data demo":
-                      "Semua perubahan pada data sintetis di tab ini akan dikembalikan ke kondisi awal.",
                   }[tab]
                 }
               </CardDescription>
@@ -75,7 +66,12 @@ export default function Settings() {
                     };
                     if (Object.values(settings).some((s) => !s))
                       return toast.error("Semua bidang wajib diisi.");
-                    save({ settings }, "Menyimpan pengaturan klinik");
+                    void save(
+                      "settings",
+                      "PUT",
+                      settings,
+                      "Pengaturan disimpan",
+                    );
                   }}
                 >
                   <Field
@@ -93,18 +89,12 @@ export default function Settings() {
                     name="greeting"
                     defaultValue={data.settings.greeting}
                   />
-                  <Button className="justify-self-end">Simpan perubahan</Button>
+                  <Button disabled={busy} className="justify-self-end">
+                    Simpan perubahan
+                  </Button>
                 </form>
-              ) : tab === "Tampilan" ? (
-                <Button onClick={() => setOpen(true)}>Atur tampilan</Button>
               ) : (
-                <Confirm
-                  label="Reset data demo"
-                  onConfirm={() => {
-                    reset();
-                    set("Klinik");
-                  }}
-                />
+                <Button onClick={() => setOpen(true)}>Atur tampilan</Button>
               )}
             </CardContent>
           </Card>

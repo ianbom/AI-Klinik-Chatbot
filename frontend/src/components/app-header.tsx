@@ -11,7 +11,7 @@ import {
 } from "@tabler/icons-react";
 
 import { navGroups } from "@/config/nav";
-import { currentUser, useClinic } from "@/clinic/store";
+import { useClinic } from "@/clinic/store";
 import { useIsMac } from "@/hooks/use-platform";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { IconDotsVertical } from "@tabler/icons-react";
@@ -158,6 +158,7 @@ export function AppHeader() {
 }
 
 function NotificationsMenu() {
+  const currentUser = { name: "Admin Klinik", avatar: "/admin.svg" };
   const {
     data: { activity: recentActivity },
   } = useClinic();
@@ -213,7 +214,8 @@ function NotificationsMenu() {
 }
 
 export function UserMenu({ sidebar = false }: { sidebar?: boolean }) {
-  const { logout } = useClinic();
+  const { logout, user } = useClinic();
+  const currentUser = { ...user, name: "Admin Klinik", avatar: "/admin.svg" };
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>

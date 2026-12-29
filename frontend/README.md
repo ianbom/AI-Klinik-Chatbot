@@ -1,36 +1,31 @@
-# Dashboard demo klinik
+# Dashboard admin klinik
 
-Gunakan Node.js 24 dan npm. Jalankan dari folder ini.
+Jalankan [FastAPI](../backend/README.md) di port 8002 dan gunakan Node.js 24 dengan npm dari folder `frontend/`.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Buka [dashboard](http://localhost:3000/dashboard). Tab baru langsung masuk. Setelah keluar, gunakan `admin@klinik.demo` dan kata sandi `demo123`. Login hanya simulasi di browser.
+Buka [http://localhost:3000](http://localhost:3000). Gunakan `ADMIN_LOGIN` dan kata sandi awal `ADMIN_PASSWORD` dari `backend/.env`. Jangan salin rahasia backend ke environment Next.js. API diteruskan oleh Next.js melalui `/api/`. Alamat internal default `http://127.0.0.1:8002` dapat diganti dengan `API_INTERNAL_URL` sebelum startup atau build.
 
-**Gunakan data sintetis saja.** Data klinik dan status login berada di `sessionStorage` per tab. Refresh mempertahankan perubahan. Buka Pengaturan, pilih Data demo lalu Reset data demo untuk memulihkan 12 dokter, 100 pasien, 250 booking dan 30 percakapan. Preferensi tema tersimpan terpisah.
+Data dan sesi tersimpan di PostgreSQL. Preferensi tema tetap lokal. Admin dapat membuat booking untuk pasien baru atau terdaftar. Kalender menggunakan WIB. Perubahan jadwal perlu ditinjau sebelum disimpan. Percakapan menampilkan notifikasi sebagai **Belum dikirim** sampai integrasi WhatsApp tersedia.
 
-## Mencoba alur
-
-1. Klik Buat Booking. Pilih dokter, tanggal dan jam WIB. Masukkan nomor contoh, misalnya `080000000000`, lalu pilih pasien atau isi data contoh baru.
-2. Tinjau ringkasan, konfirmasi dan cari kodenya pada halaman Booking. Ekspor CSV mengikuti filter aktif.
-3. Pada Jadwal, pilih dokter serta tanggal booking tersebut. Tandai libur dan tinjau dampaknya. Lihat pesan simulasi di Percakapan. Admin dapat memindahkan atau membatalkan booking melalui Detail.
-
-Demo tidak menghubungi FastAPI, PostgreSQL, Fonnte atau DeepSeek. Perubahan jadwal, validasi dan notifikasi berjalan lokal. Tidak ada jaminan konsistensi antar-tab. Nonaktifkan dokter setelah semua booking aktifnya ditangani.
-
-## Pemeriksaan
-
-Jalankan perintah berikut dari terminal kedua selama server demo aktif. Gunakan `DEMO_URL` bila alamat server berbeda. Pasang Chromium dengan `npx playwright install chromium` jika belum tersedia.
+## Verifikasi
 
 ```sh
 npm run lint
 npx tsc --noEmit
 npm run build
-node tests/demo.mjs
 ```
 
-Playwright membuka konteks browser terpisah. Pengujian meliputi pembuatan dan pemindahan booking, validasi, dampak jadwal, ekspor, login, reset dan tampilan seluler.
+Untuk uji browser, jalankan Next.js di port 3000, lalu ikuti [prosedur database dan API uji](../backend/README.md). Pasang Chromium dengan `npx playwright install chromium` jika belum tersedia. Dari terminal lokal tepercaya jalankan perintah berikut.
+
+```sh
+node --env-file=../backend/.env tests/clinic.mjs
+```
+
+Playwright memeriksa nama database uji dan mengarahkan request API ke port 8012. Tes menulis data sintetis dan memeriksa hasil melalui antarmuka.
 
 ## Sumber
 

@@ -3,12 +3,12 @@ import { useState } from "react";
 import { IconPlus } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { useClinic } from "./store";
+import { useClinic, useResource, useMutation, Loading } from "./store";
 import {
-  available,
+  type PatientRow,
+  type Page,
   dateLabel,
   labels,
-  notify,
   patientError,
   shift,
   today,
@@ -36,9 +36,10 @@ export function BookingForm({
   existing?: Booking;
   close: () => void;
 }) {
-  const { data, save } = useClinic();
+  const { data } = useClinic();
+  const { save, busy } = useMutation();
   const [doctor, choose] = useState(
-    existing?.doctor ?? data.doctors.find((d) => d.active)?.id ?? 0,
+    existing?.doctor ?? data.doctors.find((d) => d.active)?.id ?? "",
   );
   const [day, setDay] = useState(
     existing && existing.day >= today() ? existing.day : today(),
@@ -46,11 +47,27 @@ export function BookingForm({
   const [hour, setHour] = useState("");
   const [phone, setPhone] = useState(existing?.phone ?? "");
   const [pid, setId] = useState(existing?.patient.toString() ?? "");
-  const [draft, setDraft] = useState(blank(data.patients.length));
+  const [draft, setDraft] = useState(blank(""));
   const [review, setReview] = useState(false);
   const [result, setResult] = useState("");
-  const doc = data.doctors[doctor];
-  const slots = available(doc, day, data.bookings, existing?.code).filter(
+  const [q, search] = useState("");
+  const [requestId] = useState(() => crypto.randomUUID());
+  const patients = useResource<Page<PatientRow>>(
+    existing ? "" : "patients?limit=100",
+    q,
+  );
+  const list = patients.value?.items ?? [];
+  const doc = data.doctors.find((d) => d.id === doctor);
+  const options = useResource<string[]>(
+    doctor && day
+      ? "doctors/" +
+          doctor +
+          "/availability?day=" +
+          day +
+          (existing ? "&ignore=" + existing.id : "")
+      : "",
+  );
+  const slots = (options.value ?? []).filter(
     (h) =>
       !(
         existing &&
@@ -59,54 +76,58 @@ export function BookingForm({
         h === existing.hour
       ),
   );
-  const patient = pid === "new" ? draft : data.patients[Number(pid)];
-  function submit(e: React.FormEvent) {
+  const patient = pid === "new" ? draft : list.find((p) => p.id === pid);
+  if (!doc)
+    return (
+      <Modal
+        title="Buat Booking"
+        close={close}
+        description="Aktifkan dokter dan atur jadwal terlebih dahulu."
+      >
+        <Button onClick={close}>Kembali</Button>
+      </Modal>
+    );
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     const number = phone.trim().replace(/^\+?62|^0/, "62");
     if (!/^628\d{7,12}$/.test(number))
       return toast.error("Masukkan nomor WhatsApp Indonesia yang valid.");
-    const error = patientError(patient, data.patients);
+    if (!existing && !patient) return toast.error("Pilih pasien.");
+    const error = pid === "new" && patientError(draft);
     if (error) return toast.error(error);
-    if (
-      !hour ||
-      !available(doc, day, data.bookings, existing?.code).includes(hour)
-    ) {
-      setReview(false);
-      setHour("");
-      return toast.error("Slot tidak tersedia. Pilih jam lain.");
-    }
+    if (!slots.includes(hour)) return toast.error("Pilih slot yang tersedia.");
     if (!review) return setReview(true);
-    const code = existing?.code ?? "BK-" + (10001 + data.bookings.length);
-    const booking: Booking = {
-      doctor,
-      day,
-      hour,
-      patient: patient.id,
-      phone: number,
-      code,
-      status: "confirmed",
-      affected: false,
-    };
-    const notice = `Booking ${code} ${existing ? "dipindahkan" : "terkonfirmasi"} untuk ${doc.name}, ${dateLabel(day)} pukul ${hour} WIB.`;
-    save(
-      {
-        bookings: existing
-          ? data.bookings.map((b) => (b.code === code ? booking : b))
-          : [booking, ...data.bookings],
-        patients: pid === "new" ? [...data.patients, draft] : data.patients,
-        chats: notify(data.chats, number, notice),
+    const { name, nik, birth_date, gender, address } = draft;
+    const choice = { doctor, day, hour };
+    const body = existing
+      ? choice
+      : {
+          ...choice,
+          request_id: requestId,
+          phone: number,
+          ...(pid === "new"
+            ? { new_patient: { name, nik, birth_date, gender, address } }
+            : { patient: pid }),
+        };
+    const booked = await save<{ code: string }>(
+      existing ? "bookings/" + existing.id : "bookings",
+      existing ? "PATCH" : "POST",
+      body,
+      existing ? "Jadwal dipindahkan" : "Booking dibuat",
+      () => {
+        setReview(false);
+        setHour("");
+        options.retry();
       },
-      existing ? "Memindahkan booking" : "Membuat booking",
-      code,
     );
-    setResult(code);
+    if (booked) setResult(booked.code);
   }
   if (result)
     return (
       <Modal
         title="Booking berhasil"
         close={close}
-        description="Notifikasi WhatsApp disimulasikan."
+        description="Notifikasi tersimpan dan belum dikirim."
       >
         <strong className="text-xl">{result}</strong>
         <p>
@@ -130,8 +151,8 @@ export function BookingForm({
         {review ? (
           <>
             <div className="space-y-2 rounded-lg border p-4 text-sm">
-              <strong>{patient.name}</strong>
-              <p>NIK •••• {patient.nik.slice(-4)}</p>
+              <strong>{existing?.customer ?? patient?.name}</strong>
+              {patient && <p>NIK •••• {patient.nik.slice(-4)}</p>}
               <p>{phone}</p>
               <p>
                 {doc.name} · {doc.specialty}
@@ -156,7 +177,7 @@ export function BookingForm({
                 label="Dokter"
                 value={doctor}
                 onChange={(e) => {
-                  choose(+e.target.value);
+                  choose(e.target.value);
                   setHour("");
                 }}
               >
@@ -183,6 +204,7 @@ export function BookingForm({
                 Jam praktik (WIB)
               </legend>
               <div className="flex flex-wrap gap-2">
+                {(options.loading || options.error) && <Loading {...options} />}
                 {slots.map((h) => (
                   <Button
                     type="button"
@@ -195,7 +217,7 @@ export function BookingForm({
                     {h}
                   </Button>
                 ))}
-                {!slots.length && (
+                {!options.loading && !options.error && !slots.length && (
                   <p className="text-sm text-muted-foreground">
                     Tidak ada slot tersedia. Pilih tanggal atau dokter lain.
                   </p>
@@ -211,6 +233,22 @@ export function BookingForm({
                   placeholder="08…"
                   onChange={(e) => setPhone(e.target.value)}
                 />
+                <Field
+                  label="Cari pasien"
+                  required={false}
+                  placeholder="Nama atau NIK"
+                  value={q}
+                  onChange={(e) => {
+                    search(e.target.value);
+                    setId("");
+                  }}
+                />
+                {patients.error && <Loading {...patients} />}
+                {(patients.value?.total ?? 0) > 100 && (
+                  <p className="text-sm">
+                    Menampilkan 100 pasien pertama. Persempit pencarian.
+                  </p>
+                )}
                 <label className="grid gap-2 text-sm font-medium">
                   Pasien
                   <Pick
@@ -221,7 +259,7 @@ export function BookingForm({
                   >
                     <option value="">Pilih pasien</option>
                     <option value="new">+ Pasien baru</option>
-                    {data.patients.map((p) => (
+                    {list.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name} · ••••{p.nik.slice(-4)}
                       </option>
@@ -235,7 +273,7 @@ export function BookingForm({
             )}
           </>
         )}
-        <Button type="submit" disabled={!hour}>
+        <Button type="submit" disabled={busy || !hour}>
           {review ? "Konfirmasi" : "Tinjau booking"}
         </Button>
       </form>
@@ -250,7 +288,7 @@ export function Details({
   booking: Booking;
   close: () => void;
 }) {
-  const { data, save } = useClinic();
+  const { save, busy } = useMutation();
   const [move, setMove] = useState(false);
   const [status, setStatus] = useState<Status>("confirmed");
   if (move) return <BookingForm existing={b} close={close} />;
@@ -258,10 +296,10 @@ export function Details({
     <Modal
       title={b.code}
       close={close}
-      description={data.patients[b.patient].name + " · " + b.phone}
+      description={b.customer + " · " + b.phone}
     >
       <div className="space-y-2 text-sm">
-        <p>{data.doctors[b.doctor].name}</p>
+        <p>{b.doctor_name}</p>
         <p>
           {dateLabel(b.day)}, {b.hour} WIB
         </p>
@@ -289,27 +327,17 @@ export function Details({
             ))}
           </Pick>
           <Button
-            disabled={status === "confirmed"}
-            onClick={() => {
-              save(
-                {
-                  bookings: data.bookings.map((row) =>
-                    row.code === b.code
-                      ? { ...b, status, affected: false }
-                      : row,
-                  ),
-                  chats:
-                    status === "cancelled"
-                      ? notify(
-                          data.chats,
-                          b.phone,
-                          `Booking ${b.code} dibatalkan oleh admin.`,
-                        )
-                      : data.chats,
-                },
-                "Mengubah status",
-                b.code + " · " + labels[status],
-              );
+            disabled={busy || status === "confirmed"}
+            onClick={async () => {
+              if (
+                !(await save(
+                  "bookings/" + b.id,
+                  "PATCH",
+                  { status },
+                  "Status diperbarui",
+                ))
+              )
+                return;
               close();
             }}
           >

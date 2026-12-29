@@ -5,25 +5,37 @@ import { IconPlus } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { DataTable, SortableHeader } from "@/components/data-table";
 import { PageHeader } from "@/components/page-header";
-import { useClinic } from "@/clinic/store";
-import { dateLabel, patientError, type Patient } from "@/clinic/model";
+import { useMutation, useList, Loading, request } from "@/clinic/store";
+import {
+  dateLabel,
+  patientError,
+  type Patient,
+  type PatientRow,
+  type Booking,
+} from "@/clinic/model";
 import { blank, Pick, Modal, PatientFields, StatusBadge } from "@/clinic/ui";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
 export default function Patients() {
-  const { data, save } = useClinic();
+  const { save, busy } = useMutation();
   const [p, set] = useState<Patient>();
   const [review, confirm] = useState(false);
   const [query, search] = useState("");
   const [gender, filter] = useState("");
-  const rows = data.patients.filter(
-    (x) =>
-      (!gender || gender === x.gender) &&
-      (x.name.toLowerCase().includes(query.toLowerCase()) ||
-        x.nik.includes(query)),
-  );
-  const history = data.bookings.filter((b) => b.patient === p?.id);
-  const current = p && data.patients[p.id];
+  const list = useList<PatientRow>("patients", { gender }, query);
+  const [history, setHistory] = useState<Booking[]>([]);
+  const current = p?.id;
+  async function detail(id: string) {
+    try {
+      const result = await request<{ patient: Patient; history: Booking[] }>(
+        "patients/" + id,
+      );
+      set(result.patient);
+      setHistory(result.history);
+    } catch {
+      toast.error("Gagal memuat data pasien. Coba lagi.");
+    }
+  }
   function close() {
     set(undefined);
     confirm(false);
@@ -34,29 +46,16 @@ export default function Patients() {
         title="Pasien"
         description="Data pasien dan riwayat kunjungan."
       >
-        <Button onClick={() => set(blank(data.patients.length))}>
+        <Button onClick={() => set(blank(""))}>
           <IconPlus />
           Tambah Pasien
         </Button>
       </PageHeader>
+      {list.error && <Loading {...list} />}
       <DataTable
-        summary={{
-          "Total pasien": data.patients.length,
-          "Pernah berkunjung": new Set(
-            data.bookings
-              .filter((b) => b.status === "completed")
-              .map((b) => b.patient),
-          ).size,
-          "Dengan booking aktif": new Set(
-            data.bookings
-              .filter((b) => b.status === "confirmed")
-              .map((b) => b.patient),
-          ).size,
-          "Total kunjungan": data.bookings.filter(
-            (b) => b.status === "completed",
-          ).length,
-        }}
-        data={rows}
+        remote={list.remote}
+        summary={list.value?.summary ?? {}}
+        data={list.value?.items ?? []}
         toolbar={
           <>
             <Input
@@ -106,10 +105,7 @@ export default function Patients() {
           {
             id: "kunjungan",
             header: "Kunjungan",
-            accessorFn: (x) =>
-              data.bookings.filter(
-                (b) => b.patient === x.id && b.status === "completed",
-              ).length,
+            accessorKey: "visits",
           },
           {
             id: "aksi",
@@ -118,7 +114,7 @@ export default function Patients() {
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() => set(row.original)}
+                onClick={() => detail(row.original.id)}
               >
                 Detail
               </Button>
@@ -133,28 +129,28 @@ export default function Patients() {
         >
           <form
             className="grid gap-4"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              const error = patientError(p, data.patients);
+              const error = patientError(p);
               if (error) return toast.error(error);
-              if (current && current.version !== p.version) {
-                set(current);
-                confirm(false);
-                return toast.error("Data berubah. Tinjau ulang.");
-              }
               if (current && !review) return confirm(true);
-              const patients = data.patients.slice();
-              patients[p.id] = {
-                ...p,
-                name: p.name.trim(),
-                address: p.address.trim(),
-                version: current ? p.version + 1 : 1,
-              };
-              save(
-                { patients },
-                current ? "Memperbarui data pasien" : "Menambahkan pasien",
-                "#" + (p.id + 1),
-              );
+              const { name, nik, address, gender, birth_date, version } = p;
+              if (
+                !(await save(
+                  current ? "patients/" + current : "patients",
+                  current ? "PATCH" : "POST",
+                  {
+                    name,
+                    nik,
+                    address,
+                    gender,
+                    birth_date,
+                    ...(current ? { version } : {}),
+                  },
+                  "Data pasien disimpan",
+                ))
+              )
+                return;
               close();
             }}
           >
@@ -170,7 +166,9 @@ export default function Patients() {
                 Pastikan data koreksi sudah benar sebelum disimpan.
               </p>
             )}
-            <Button>{review ? "Konfirmasi perubahan" : "Simpan"}</Button>
+            <Button disabled={busy}>
+              {review ? "Konfirmasi perubahan" : "Simpan"}
+            </Button>
           </form>
           {current && (
             <>

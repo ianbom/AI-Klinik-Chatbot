@@ -8,6 +8,7 @@ Table doctor {
   specialty text [not null, note: 'Nama spesialisasi dokter untuk tampilan profil dan pencarian layanan.']
   name text [not null, note: 'Nama dokter yang ditampilkan kepada pasien.']
   profile text [not null, note: 'Deskripsi publik dokter sebagai sumber jawaban chatbot.']
+  version int [not null, default: 1, note: 'Nomor versi profil dan jadwal untuk mendeteksi konflik perubahan admin.']
   active boolean [not null, default: true, note: 'Menentukan apakah dokter masih aktif menerima pemesanan.']
 
   indexes {
@@ -20,7 +21,7 @@ Table doctor {
 Table weekly_slot {
   id uuid [pk, default: `gen_random_uuid()`, note: 'ID satu entri jadwal mingguan.']
   doctor_id uuid [not null, ref: > doctor.id, note: 'Dokter yang bertugas pada jam rutin ini.']
-  weekday smallint [not null, note: 'Hari praktik menurut standar ISO, dari 1 untuk Senin hingga 7 untuk Minggu.']
+  weekday int [not null, note: 'Hari praktik menurut standar ISO, dari 1 untuk Senin hingga 7 untuk Minggu.']
   start_time time [not null, note: 'Jam mulai konsultasi rutin dalam WIB.']
 
   checks {
@@ -119,6 +120,7 @@ Table booking {
   slot_id uuid [not null, ref: > slot.id, note: 'Slot konsultasi yang berlaku setelah konfirmasi atau pemindahan oleh admin.']
   code text [not null, unique, note: 'Kode unik yang diberikan kepada pemesan untuk memeriksa status melalui nomor WhatsApp asal.']
   status text [not null, default: 'confirmed', note: 'Status kunjungan, yaitu confirmed (terkonfirmasi), completed (selesai), cancelled (dibatalkan) atau no_show (tidak hadir).']
+  created_at timestamptz [not null, default: `now()`, note: 'Waktu pencatatan untuk mengurutkan booking terbaru.']
   affected boolean [not null, default: false, note: 'Menandai booking yang memerlukan tindak lanjut admin akibat perubahan jadwal dokter.']
 
   checks {
@@ -131,7 +133,7 @@ Table booking {
 
   Note: '''Mencatat hasil pemesanan, pasien yang akan diperiksa, slot konsultasi dan status kunjungan.
 
-Tambahkan indeks parsial berikut dalam migrasi PostgreSQL agar satu slot hanya memiliki satu booking aktif.
+Migrasi PostgreSQL menerapkan indeks parsial berikut agar satu slot hanya memiliki satu booking aktif.
 CREATE UNIQUE INDEX booking_confirmed_slot ON booking (slot_id) WHERE status = 'confirmed';'''
 }
 

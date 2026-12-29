@@ -4,7 +4,7 @@ Pasien mencari dokter dan memesan slot lewat WhatsApp. Satu admin memantau opera
 
 ## Status dan lingkungan
 
-[Frontend demo Next.js](frontend/README.md) tersedia dengan data sintetis per tab. Jalankan `npm ci` lalu `npm run dev` dari `frontend/`. BMAD Core Tools dan Method 7.1.0 terpasang untuk Codex. Backend, PostgreSQL dan integrasi WhatsApp serta AI masih [direncanakan](docs/architecture/PROJECT-STRUCTURE.md).
+[Dashboard Next.js](frontend/README.md) terhubung ke [FastAPI dan PostgreSQL](backend/README.md). Jalankan backend di port 8002 dan frontend di port 3000. Login admin wajib. Notifikasi tercatat tanpa pengiriman. Workflow chatbot masih direncanakan.
 
 ## Persiapan lokal
 

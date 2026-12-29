@@ -1,6 +1,5 @@
 "use client";
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
+
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import {
@@ -14,7 +13,7 @@ import { labels, today, type Patient, type Status } from "./model";
 
 export function Modal({
   title,
-  description = "Gunakan hanya data sintetis selama demo.",
+  description = "Periksa kembali data sebelum menyimpan.",
   close,
   children,
 }: {
@@ -83,7 +82,7 @@ export function StatusBadge({ status }: { status: Status }) {
     </Badge>
   );
 }
-export function blank(id: number): Patient {
+export function blank(id: string): Patient {
   return {
     id,
     name: "",
@@ -145,35 +144,5 @@ export function PatientFields({
         onChange={(e) => set({ ...p, address: e.target.value })}
       />
     </>
-  );
-}
-export function Confirm({
-  label,
-  onConfirm,
-}: {
-  label: string;
-  onConfirm: () => void;
-}) {
-  const [open, set] = useState(false);
-  return open ? (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="text-sm">{label}?</span>
-      <Button type="button" variant="outline" onClick={() => set(false)}>
-        Batal
-      </Button>
-      <Button
-        type="button"
-        onClick={() => {
-          set(false);
-          onConfirm();
-        }}
-      >
-        Ya, lanjutkan
-      </Button>
-    </div>
-  ) : (
-    <Button type="button" variant="outline" onClick={() => set(true)}>
-      {label}
-    </Button>
   );
 }

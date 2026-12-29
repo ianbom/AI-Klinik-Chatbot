@@ -23,7 +23,7 @@ export function TeamSwitcher() {
                 {data.settings.name}
               </span>
               <span className="truncate text-xs text-muted-foreground">
-                Demo klinik
+                Administrasi
               </span>
             </div>
             <IconSelector className="ml-auto size-4 text-muted-foreground" />

@@ -8,13 +8,17 @@ import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/page-header";
 import { DataTable, SortableHeader } from "@/components/data-table";
 import { Field, Modal, Pick } from "@/clinic/ui";
-import { useClinic } from "@/clinic/store";
+import { Input } from "@/components/ui/input";
+import { useClinic, useMutation, useList, Loading } from "@/clinic/store";
 import { days, type Doctor } from "@/clinic/model";
 export default function Doctors() {
-  const { data, save } = useClinic();
+  const { data } = useClinic();
+  const { save, busy } = useMutation();
   const [doc, set] = useState<Doctor>();
   const [specialty, filter] = useState("");
-  const current = doc && data.doctors[doc.id];
+  const current = doc?.id;
+  const [q, search] = useState("");
+  const list = useList<Doctor>("doctors", { q, specialty });
   return (
     <div className="space-y-6">
       <PageHeader
@@ -24,7 +28,8 @@ export default function Doctors() {
         <Button
           onClick={() =>
             set({
-              id: data.doctors.length,
+              id: "",
+              version: 1,
               name: "",
               profile: "",
               specialty: "",
@@ -38,29 +43,31 @@ export default function Doctors() {
           Tambah Dokter
         </Button>
       </PageHeader>
+      {list.error && <Loading {...list} />}
       <DataTable
-        summary={{
-          "Total dokter": data.doctors.length,
-          Aktif: data.doctors.filter((d) => d.active).length,
-          Nonaktif: data.doctors.filter((d) => !d.active).length,
-          Spesialisasi: new Set(data.doctors.map((d) => d.specialty)).size,
-        }}
-        data={data.doctors.filter(
-          (d) => !specialty || d.specialty === specialty,
-        )}
-        searchKey="nama"
-        searchPlaceholder="Cari dokter…"
+        remote={list.remote}
+        summary={list.value?.summary ?? {}}
+        data={list.value?.items ?? []}
         toolbar={
-          <Pick
-            label="Filter spesialisasi"
-            value={specialty}
-            onChange={(e) => filter(e.target.value)}
-          >
-            <option value="">Semua spesialisasi</option>
-            {[...new Set(data.doctors.map((d) => d.specialty))].map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </Pick>
+          <>
+            <Input
+              className="sm:max-w-xs"
+              placeholder="Cari dokter…"
+              value={q}
+              aria-label="Cari dokter"
+              onChange={(e) => search(e.target.value)}
+            />
+            <Pick
+              label="Filter spesialisasi"
+              value={specialty}
+              onChange={(e) => filter(e.target.value)}
+            >
+              <option value="">Semua spesialisasi</option>
+              {[...new Set(data.doctors.map((d) => d.specialty))].map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </Pick>
+          </>
         }
         columns={[
           {
@@ -132,7 +139,7 @@ export default function Doctors() {
         >
           <form
             className="grid gap-4"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
               if (
                 !doc.name.trim() ||
@@ -140,27 +147,22 @@ export default function Doctors() {
                 !doc.specialty.trim()
               )
                 return toast.error("Lengkapi profil dokter.");
+              const { name, specialty, profile, active, version } = doc;
               if (
-                !doc.active &&
-                data.bookings.some(
-                  (b) => b.doctor === doc.id && b.status === "confirmed",
-                )
+                !(await save(
+                  current ? "doctors/" + current : "doctors",
+                  current ? "PATCH" : "POST",
+                  {
+                    name,
+                    specialty,
+                    profile,
+                    active,
+                    ...(current ? { version } : {}),
+                  },
+                  "Profil dokter disimpan",
+                ))
               )
-                return toast.error(
-                  "Pindahkan atau batalkan booking aktif sebelum menonaktifkan dokter.",
-                );
-              const doctors = data.doctors.slice();
-              doctors[doc.id] = {
-                ...doc,
-                name: doc.name.trim(),
-                profile: doc.profile.trim(),
-                specialty: doc.specialty.trim(),
-              };
-              save(
-                { doctors },
-                current ? "Memperbarui profil" : "Menambahkan dokter",
-                doc.name,
-              );
+                return;
               set(undefined);
             }}
           >
@@ -187,7 +189,7 @@ export default function Doctors() {
               />
               Aktif menerima booking
             </label>
-            <Button>Simpan</Button>
+            <Button disabled={busy}>Simpan</Button>
           </form>
         </Modal>
       )}

@@ -2,10 +2,10 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/clinic/ui";
-import { currentUser, useClinic } from "@/clinic/store";
+import { ApiError, request } from "@/clinic/store";
 export default function Login() {
-  const { login } = useClinic();
-  const [wrong, set] = useState(false);
+  const [busy, pending] = useState(false);
+  const [wrong, set] = useState("");
   return (
     <div className="space-y-6">
       <div className="space-y-1.5">
@@ -18,15 +18,24 @@ export default function Login() {
       </div>
       <form
         className="space-y-4"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           const form = new FormData(e.currentTarget);
-          if (
-            form.get("email") === currentUser.email &&
-            form.get("password") === "demo123"
-          )
-            login();
-          else set(true);
+          pending(true);
+          try {
+            await request("session", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                login: form.get("email"),
+                password: form.get("password"),
+              }),
+            });
+            location.replace("/dashboard");
+          } catch (e) {
+            set(e instanceof ApiError ? e.message : "Server tidak tersedia.");
+            pending(false);
+          }
         }}
       >
         <Field
@@ -34,7 +43,7 @@ export default function Login() {
           name="email"
           autoComplete="username"
           type="email"
-          defaultValue={currentUser.email}
+          required
         />
         <Field
           label="Kata sandi"
@@ -44,14 +53,13 @@ export default function Login() {
         />
         {wrong && (
           <p className="text-sm text-destructive" role="alert">
-            Email atau kata sandi salah.
+            {wrong}
           </p>
         )}
-        <Button className="w-full">Masuk</Button>
+        <Button disabled={busy} className="w-full">
+          Masuk
+        </Button>
       </form>
-      <p className="text-center text-sm text-muted-foreground">
-        Akun demo · {currentUser.email} / demo123
-      </p>
     </div>
   );
 }

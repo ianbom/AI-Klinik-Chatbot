@@ -5,19 +5,23 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { useClinic } from "@/clinic/store";
+import { useResource, Loading } from "@/clinic/store";
 import { cn } from "@/lib/utils";
-import { dateLabel } from "@/clinic/model";
-const mask = (phone: string) =>
-  "+" + phone.slice(0, 4) + " •••• " + phone.slice(-4);
+import { dateLabel, type Page, type Chat, type Message } from "@/clinic/model";
 export default function Conversations() {
-  const { data } = useClinic();
   const [phone, select] = useState("");
   const [query, search] = useState("");
-  const list = data.chats.filter((c) =>
-    c.phone.includes(query.replace(/\D/g, "").replace(/^0/, "62")),
+  const [page, setPage] = useState(1);
+  const [messagesPage, older] = useState(1);
+  const chats = useResource<Page<Chat>>("conversations?page=" + page, query);
+  const list = chats.value?.items ?? [];
+  const current = list.find((c) => c.id === phone) ?? list[0];
+  const thread = useResource<Page<Message>>(
+    current
+      ? "conversations/" + current.id + "/messages?page=" + messagesPage
+      : "",
   );
-  const current = list.find((c) => c.phone === phone) ?? list[0];
+  const messages = thread.value?.items ?? [];
   return (
     <Card className="grid h-[calc(100dvh-9rem)] grid-cols-1 grid-rows-1 overflow-hidden p-0 md:grid-cols-[320px_1fr]">
       <div
@@ -35,22 +39,28 @@ export default function Conversations() {
             value={query}
             onChange={(e) => {
               search(e.target.value);
+              setPage(1);
+              older(1);
               select("");
             }}
           />
         </div>
         <div className="overflow-y-auto p-2">
-          {!list.length && (
-            <p className="p-3 text-sm">Nomor tidak ditemukan.</p>
+          {!list.length && !chats.loading && !chats.error && (
+            <p className="p-3 text-sm">Belum ada percakapan.</p>
           )}
+          {(chats.error || chats.loading) && <Loading {...chats} />}
           {list.map((c) => (
             <button
-              key={c.phone}
+              key={c.id}
               className={cn(
                 "flex w-full items-center gap-3 rounded-lg p-3 text-left hover:bg-muted",
                 current === c && "bg-muted",
               )}
-              onClick={() => select(c.phone)}
+              onClick={() => {
+                select(c.id);
+                older(1);
+              }}
             >
               <Avatar>
                 <AvatarFallback>
@@ -59,15 +69,35 @@ export default function Conversations() {
               </Avatar>
               <span className="grid min-w-0 flex-1 gap-1">
                 <span className="flex justify-between text-sm font-medium">
-                  {mask(c.phone)}
-                  <small>{c.messages.at(-1)?.time.slice(11)}</small>
+                  {c.phone}
+                  <small>{c.time}</small>
                 </span>
                 <span className="truncate text-xs text-muted-foreground">
-                  {c.messages.at(-1)?.text}
+                  {c.text}
                 </span>
               </span>
             </button>
           ))}
+          {page > 1 && (
+            <Button
+              onClick={() => {
+                setPage(page - 1);
+                older(1);
+              }}
+            >
+              Sebelumnya
+            </Button>
+          )}
+          {page * 30 < (chats.value?.total ?? 0) && (
+            <Button
+              onClick={() => {
+                setPage(page + 1);
+                older(1);
+              }}
+            >
+              Berikutnya
+            </Button>
+          )}
         </div>
       </div>
       {current && (
@@ -88,11 +118,24 @@ export default function Conversations() {
               <IconArrowLeft />
             </Button>
             <div>
-              <h2 className="text-sm font-semibold">{mask(current.phone)}</h2>
+              <h2 className="text-sm font-semibold">{current.phone}</h2>
               <p className="text-xs text-muted-foreground">
                 WhatsApp · Hanya baca
               </p>
             </div>
+          </div>
+          {(thread.error || thread.loading) && <Loading {...thread} />}
+          <div>
+            {messagesPage > 1 && (
+              <Button onClick={() => older(messagesPage - 1)}>
+                Lebih baru
+              </Button>
+            )}
+            {messagesPage * 50 < (thread.value?.total ?? 0) && (
+              <Button onClick={() => older(messagesPage + 1)}>
+                Lebih lama
+              </Button>
+            )}
           </div>
           <div
             className="flex-1 space-y-3 overflow-y-auto p-4"
@@ -101,10 +144,9 @@ export default function Conversations() {
               if (el) el.scrollTop = el.scrollHeight;
             }}
           >
-            {current.messages.map((m, i) => (
+            {messages.map((m, i) => (
               <div key={i}>
-                {m.time.slice(0, 10) !==
-                  current.messages[i - 1]?.time.slice(0, 10) && (
+                {m.time.slice(0, 10) !== messages[i - 1]?.time.slice(0, 10) && (
                   <p className="my-4 text-center text-xs text-muted-foreground">
                     {dateLabel(m.time.slice(0, 10))}
                   </p>
@@ -119,8 +161,7 @@ export default function Conversations() {
                 >
                   {m.text}
                   <p className="mt-1 text-right text-[11px] opacity-80">
-                    {m.time.slice(11)} WIB{" "}
-                    {m.delivery && "· " + m.delivery + " (simulasi)"}
+                    {m.time.slice(11)} WIB {m.delivery && "· " + m.delivery}
                   </p>
                 </div>
               </div>

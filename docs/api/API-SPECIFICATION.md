@@ -1,23 +1,29 @@
-# Kontrak HTTP usulan
+# Kontrak dashboard
 
-JSON untuk admin. Kecuali login, semua rute `/api/` memerlukan sesi admin. Mutasi memakai proteksi CSRF. ID berupa UUID. Daftar menerima `page`, `limit` terbatas dan `q` bila relevan. Balasan daftar `{items,total}`. Detail mengikuti [kamus](../database/DATA-DICTIONARY.md) tanpa kunci, hash atau ciphertext.
+[OpenAPI lokal](http://127.0.0.1:8002/docs) memuat skema input. Next.js meneruskan `/api/` ke FastAPI. Semua rute selain login memerlukan cookie `clinic_session`. Mutasi memeriksa Origin. Selain login, mutasi juga memerlukan header `X-CSRF-Token` dari respons sesi. Masa berlaku sesi 12 jam.
 
-| Metode dan rute | Masukan | Sukses |
-| --- | --- | --- |
-| POST /webhooks/fonnte | Event menurut [integrasi](INTEGRATIONS.md) | 200 setelah tersimpan atau duplikat |
-| POST /api/session | login, password | 200 akun dan cookie |
-| DELETE /api/session | Cookie aktif | 204 sesi dicabut |
-| GET /api/overview | from, to tanggal lokal | 200 jumlah dokter, pasien, booking per hari dan status |
-| GET, POST /api/doctors | Filter specialty atau name, specialty, profile | 200 daftar atau 201 dokter |
-| PATCH /api/doctors/{id} | name, specialty, profile atau active | 200 hasil |
-| GET /api/doctors/{id}/schedule | from, to | 200 pola, pengecualian, slot dan dampak |
-| PUT /api/doctors/{id}/schedule | weekly, exceptions, preview | 200 booking terdampak, preview tidak menulis |
-| GET /api/patients | Filter | 200 daftar tersamarkan |
-| GET, PATCH /api/patients/{id} | ID atau koreksi tervalidasi dan versi | 200 detail dan riwayat |
-| GET /api/bookings | code, status, date opsional | 200 daftar |
-| GET, PATCH /api/bookings/{id} | ID atau status atau slot_id | 200 booking |
-| GET /api/conversations | Filter | 200 daftar nomor tersamarkan |
-| GET /api/conversations/{id}/messages | Halaman | 200 pesan tersaring |
-| GET, PUT /api/settings | Kosong atau clinic_name, public_info, greeting | 200 pengaturan |
+| Metode dan rute | Masukan dan hasil |
+| --- | --- |
+| POST, GET, DELETE /api/session | Login dengan `login, password`, baca `email, csrf` atau logout 204 |
+| GET /api/overview | `from, to` dalam WIB. Statistik, seri per minggu atau hari, dokter teratas dan enam booking terbaru |
+| GET /api/activities | 50 tindakan admin terbaru |
+| GET, POST /api/doctors | Filter `q, specialty` atau buat dokter dengan `name, specialty, profile, active` |
+| GET, PATCH /api/doctors/{id} | Profil lengkap, sertakan `version` saat memperbarui |
+| GET, PUT /api/doctors/{id}/schedule | Baca pola dan booking aktif. Kirim `version, slots, weekday` ISO atau `day`, serta `restore` untuk menghapus pengecualian. Pratinjau default. Simpan dengan `preview=false` dan daftar UUID `affected` dari pratinjau |
+| GET /api/doctors/{id}/availability | `day` dan UUID booking `ignore` saat memindahkan. Hasil berupa jam HH:mm |
+| GET, POST /api/patients | Filter `gender` atau simpan `name, nik, gender, birth_date, address`. Daftar hanya menyertakan empat digit terakhir NIK |
+| GET, PATCH /api/patients/{id} | Detail dan histori. Kirim semua isian dan `version` untuk koreksi |
+| GET /api/bookings | Filter `q, doctor, day, from, to, status` |
+| POST /api/bookings | UUID `request_id` untuk satu konfirmasi, `doctor, day, hour, phone` dan salah satu dari UUID `patient` atau objek `new_patient`. Balasan 201 berisi `id, code` |
+| GET /api/bookings/{key} | Detail berdasarkan UUID atau kode |
+| PATCH /api/bookings/{id} | Kirim `status` akhir atau `doctor, day, hour` untuk pindah jadwal |
+| GET /api/bookings/export | CSV seluruh baris sesuai filter booking |
+| GET /api/conversations | Daftar nomor tersamarkan dan pesan terakhir |
+| GET /api/conversations/{id}/messages | Riwayat tersaring dengan status notifikasi |
+| GET, PUT /api/settings | `name, info, greeting` |
 
-Galat `{code,message,request_id}` tanpa input mentah. Gunakan 401 untuk autentikasi gagal, 403 untuk izin, 404 untuk objek hilang, 409 untuk konflik, 422 untuk input invalid, 429 untuk pembatasan dan 503 saat penyimpanan tidak tersedia.
+ID menggunakan UUID. Tanggal menggunakan YYYY-MM-DD. Daftar berpaginasi memakai `page` mulai 1 dan `limit` sampai 100, dengan respons `items, total`. Untuk tabel admin gunakan `sort` sesuai kolom yang dapat diurutkan dan `desc=true` untuk urutan menurun. Pencarian nama atau NIK lengkap pasien serta nomor percakapan dikirim melalui `X-Search` dengan encodeURIComponent agar tidak masuk URL.
+
+Galat mengembalikan `code, message, request_id`. 401 sesi tidak sah, 403 asal atau token tidak sah, 404 data hilang, 409 konflik, 422 input invalid, 429 batas login, 503 penyimpanan tidak tersedia.
+
+Notifikasi disimpan dengan status `pending`. Webhook, pengiriman WhatsApp dan model AI belum aktif.

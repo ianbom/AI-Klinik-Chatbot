@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     default: "Admin Klinik",
     template: "%s · Admin Klinik",
   },
-  description: "Dashboard demo reservasi klinik.",
+  description: "Dashboard reservasi klinik.",
 };
 
 export default function RootLayout({

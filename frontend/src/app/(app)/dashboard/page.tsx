@@ -39,8 +39,19 @@ import {
   DropdownMenuTrigger,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
-import { currentUser, useClinic } from "@/clinic/store";
-import { today, shift, labels, exportCSV, type Status } from "@/clinic/model";
+import {
+  useClinic,
+  useResource,
+  Loading,
+  exportBookings,
+} from "@/clinic/store";
+import {
+  today,
+  shift,
+  labels,
+  type Overview,
+  type Status,
+} from "@/clinic/model";
 import { NewBooking } from "@/clinic/booking";
 import { StatusBadge } from "@/clinic/ui";
 export default function DashboardPage() {
@@ -49,37 +60,29 @@ export default function DashboardPage() {
   const start = today(),
     end = shift(start, period - 1);
   const url = period ? "/bookings?from=" + start + "&to=" + end : "/bookings";
-  const orders = data.bookings
-    .filter((b) => !period || (b.day >= start && b.day <= end))
-    .map((b) => ({ ...b, customer: data.patients[b.patient].name }));
+  const currentUser = { name: "Admin Klinik", avatar: "/admin.svg" };
+  const stats = useResource<Overview>(
+    "overview" + url.slice("/bookings".length),
+  );
+  if (!stats.value) return <Loading {...stats} />;
+  const {
+    orders,
+    top,
+    series,
+    total,
+    patients,
+    doctors,
+    active,
+    customers,
+    counts,
+    all_bookings,
+  } = stats.value;
   const recentActivity = data.activity;
-  const top = data.doctors
-    .map((d) => ({
-      ...d,
-      total: orders.filter((b) => b.doctor === d.id).length,
-    }))
-    .filter((d) => d.total)
-    .sort((a, b) => b.total - a.total)
-    .slice(0, 5);
   const trafficSources = (Object.keys(labels) as Status[]).map((s, i) => ({
     source: labels[s],
-    value: orders.filter((b) => b.status === s).length,
+    value: counts[s] ?? 0,
     fill: "var(--chart-" + (i + 1) + ")",
   }));
-  const dates = orders.map((b) => b.day).sort();
-  const step = period ? 1 : 7;
-  const from = period ? start : dates[0],
-    to = period ? end : dates.at(-1)!;
-  const series = [];
-  for (let d = from; d <= to; d = shift(d, step)) {
-    const until = shift(d, step);
-    const list = orders.filter((b) => b.day >= d && b.day < until);
-    series.push({
-      day: d.slice(8) + "/" + d.slice(5, 7),
-      total: list.length,
-      doctors: new Set(list.map((b) => b.doctor)).size,
-    });
-  }
   const ratio = (a: number, b: number) => (b ? Math.round((a * 100) / b) : 0);
   const card = (
     label: string,
@@ -90,31 +93,31 @@ export default function DashboardPage() {
   const overviewStats = [
     card(
       "Total pasien",
-      data.patients.length,
-      ratio(new Set(orders.map((b) => b.patient)).size, data.patients.length),
+      patients,
+      ratio(customers, patients),
       "Pasien dengan booking",
     ),
     card(
       "Total dokter",
-      data.doctors.length,
-      ratio(data.doctors.filter((d) => d.active).length, data.doctors.length),
+      doctors,
+      ratio(active, doctors),
       "Persentase dokter aktif",
     ),
     card(
       "Total booking",
-      orders.length,
-      ratio(orders.length, data.bookings.length),
+      total,
+      ratio(total, all_bookings),
       "Porsi dari seluruh booking",
     ),
     card(
       "Terkonfirmasi",
       trafficSources[0].value,
-      ratio(trafficSources[0].value, orders.length),
+      ratio(trafficSources[0].value, total),
       "Porsi dari booking periode ini",
     ),
   ];
   function handleExport() {
-    exportCSV(orders, data);
+    return exportBookings(url.slice("/bookings".length));
   }
   return (
     <div className="space-y-6">
@@ -168,7 +171,13 @@ export default function DashboardPage() {
             </CardAction>
           </CardHeader>
           <CardContent>
-            <BookingChart data={series} />
+            {series.length ? (
+              <BookingChart data={series} />
+            ) : (
+              <div className="grid h-[280px] place-items-center text-sm text-muted-foreground">
+                Belum ada data pada periode ini.
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -183,7 +192,7 @@ export default function DashboardPage() {
           <CardFooter className="flex-col items-stretch gap-2">
             {[
               ...trafficSources,
-              { source: "Total", value: orders.length, fill: "var(--chart-5)" },
+              { source: "Total", value: total, fill: "var(--chart-5)" },
             ].map((t) => (
               <div key={t.source} className="flex items-center gap-2 text-sm">
                 <span
@@ -224,7 +233,7 @@ export default function DashboardPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {!orders.length && (
+                {!total && (
                   <TableRow>
                     <TableCell colSpan={4}>Belum ada booking.</TableCell>
                   </TableRow>
@@ -246,7 +255,7 @@ export default function DashboardPage() {
                       </div>
                     </TableCell>
                     <TableCell className="text-muted-foreground">
-                      {data.doctors[o.doctor].name}
+                      {o.doctor_name}
                     </TableCell>
                     <TableCell>
                       <StatusBadge status={o.status} />
@@ -293,7 +302,7 @@ export default function DashboardPage() {
                       {p.total} booking
                     </p>
                     <p className="text-xs font-medium text-emerald-600 tabular-nums dark:text-emerald-400">
-                      {Math.round((p.total / orders.length) * 100)}%
+                      {Math.round((p.total / total) * 100)}%
                     </p>
                   </div>
                 </div>
@@ -310,6 +319,11 @@ export default function DashboardPage() {
         </CardHeader>
         <CardContent>
           <ol className="relative space-y-5 border-l pl-6">
+            {!recentActivity.length && (
+              <li className="text-sm text-muted-foreground">
+                Belum ada aktivitas.
+              </li>
+            )}
             {recentActivity.map((a) => (
               <li key={a.id} className="relative">
                 <span className="absolute -left-[31px] top-0.5">

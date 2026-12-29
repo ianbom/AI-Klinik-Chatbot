@@ -6,8 +6,14 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
 import { DataTable, SortableHeader } from "@/components/data-table";
 import { Input } from "@/components/ui/input";
-import { useClinic } from "@/clinic/store";
-import { labels, dateLabel, exportCSV } from "@/clinic/model";
+import {
+  useClinic,
+  useResource,
+  useList,
+  Loading,
+  exportBookings,
+} from "@/clinic/store";
+import { labels, dateLabel, type Booking, type Status } from "@/clinic/model";
 import { Details, NewBooking } from "@/clinic/booking";
 import { StatusBadge, Pick } from "@/clinic/ui";
 export default function Bookings() {
@@ -18,23 +24,29 @@ export default function Bookings() {
   const [date, setDate] = useState("");
   const [query, setQuery] = useState("");
   const [code, setCode] = useState(params.get("code") ?? "");
-  const selected = data.bookings.find((b) => b.code === code);
-  const rows = data.bookings.filter(
-    (b) =>
-      (!doctor || b.doctor === +doctor) &&
-      (!status || b.status === status) &&
-      (!date || b.day === date) &&
-      (!params.get("from") || b.day >= params.get("from")!) &&
-      (!params.get("to") || b.day <= params.get("to")!) &&
-      b.code.toLowerCase().includes(query.toLowerCase()),
+  const detail = useResource<Booking>(
+    code ? "bookings/" + encodeURIComponent(code) : "",
   );
+  const selected = detail.value;
+  const list = useList<Booking>("bookings", {
+    doctor,
+    status,
+    day: date,
+    q: query,
+    from: params.get("from") ?? "",
+    to: params.get("to") ?? "",
+  });
+  const rows = list.value?.items ?? [];
   return (
     <div className="space-y-6">
       <PageHeader
         title="Booking"
         description="Kelola reservasi dan status kunjungan pasien."
       >
-        <Button variant="outline" onClick={() => exportCSV(rows, data)}>
+        <Button
+          variant="outline"
+          onClick={() => exportBookings("?" + list.query)}
+        >
           <IconDownload />
           Ekspor CSV
         </Button>
@@ -48,11 +60,14 @@ export default function Bookings() {
           </a>
         </p>
       )}
+      {detail.error && <Loading {...detail} />}
+      {list.error && <Loading {...list} />}
       <DataTable
+        remote={list.remote}
         summary={Object.fromEntries(
           Object.entries(labels).map(([status, label]) => [
             label,
-            data.bookings.filter((b) => b.status === status).length,
+            list.value?.counts[status as Status] ?? 0,
           ]),
         )}
         toolbar={
@@ -114,14 +129,14 @@ export default function Bookings() {
           },
           {
             id: "pasien",
-            accessorFn: (b) => data.patients[b.patient].name,
+            accessorFn: (b) => b.customer,
             header: ({ column }) => (
               <SortableHeader column={column} title="Pasien" />
             ),
           },
           {
             id: "dokter",
-            accessorFn: (b) => data.doctors[b.doctor].name,
+            accessorFn: (b) => b.doctor_name,
             header: "Dokter",
           },
           {

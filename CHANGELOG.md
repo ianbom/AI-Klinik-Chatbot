@@ -6,6 +6,8 @@ Format mengikuti Keep a Changelog.
 
 ### Added
 
+- 2026-12-29 — [API FastAPI](backend/README.md), migrasi PostgreSQL, login admin, seeder lima dokter dan pengujian integrasi pada database terpisah.
+
 - 2026-12-29 — [Dashboard demo Next.js](frontend/README.md) dengan tujuh halaman admin, login simulasi, data per tab dan tes Playwright untuk alur klinik.
 
 - 2026-12-29 — [ERD DBML](docs/database/ERD.dbml) untuk visualisasi skema klinik di dbdiagram.io.
@@ -14,6 +16,8 @@ Format mengikuti Keep a Changelog.
 - 2026-12-29 — [PRD](prd.md), [panduan agen](AGENTS.md) dan [spesifikasi](docs/README.md) untuk merencanakan reservasi dan operasional klinik. Pemeriksaan mencakup tautan dan keterlacakan K01–K10.
 
 ### Changed
+
+- 2026-12-29 — Dashboard menggunakan API untuk seluruh data klinik. Fitur reset demo dihapus. Notifikasi disimpan tanpa pengiriman ke WhatsApp.
 
 - 2026-12-29 — Identitas pasien dipisah menjadi lima kolom teks biasa. Spesialisasi langsung disimpan di `doctor.specialty`. ERD kini memuat 15 tabel dan 73 kolom.
 

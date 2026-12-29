@@ -1,6 +1,6 @@
 # Cakupan rilis
 
-Semua fitur [PRD](../../prd.md) berstatus **Direncanakan**.
+Dashboard K08 terhubung ke FastAPI dan PostgreSQL. Admin dapat mengelola booking, pasien dan jadwal. Pengiriman notifikasi serta percakapan chatbot di [PRD](../../prd.md) masih direncanakan.
 
 | Area | Kebutuhan |
 | --- | --- |

@@ -1,6 +1,6 @@
 # ERD usulan
 
-Untuk membuka diagram interaktif, salin isi [ERD.dbml](ERD.dbml) ke editor [dbdiagram.io](https://dbdiagram.io/). Terapkan indeks unik parsial dari catatan tabel `booking` secara terpisah saat migrasi PostgreSQL.
+Untuk membuka diagram interaktif, salin isi [ERD.dbml](ERD.dbml) ke editor [dbdiagram.io](https://dbdiagram.io/). Migrasi Alembic menerapkan indeks unik parsial untuk booking aktif.
 
 ```mermaid
 erDiagram
@@ -10,6 +10,7 @@ erDiagram
     text name
     text profile
     boolean active
+    int version
   }
   patient {
     uuid id PK

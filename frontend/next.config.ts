@@ -1,14 +1,15 @@
 import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
+const config: NextConfig = {
   devIndicators: false,
-  images: {
-    remotePatterns: [
-      // DiceBear — algorithmically generated, MIT-licensed avatars & shapes
-      // (no real people, safe for commercial & open-source use).
-      { protocol: "https", hostname: "api.dicebear.com" },
-    ],
+  async rewrites() {
+    return [
+      {
+        source: "/api/:path*",
+        destination:
+          (process.env.API_INTERNAL_URL ?? "http://127.0.0.1:8002") +
+          "/api/:path*",
+      },
+    ];
   },
 };
-
-export default nextConfig;
+export default config;

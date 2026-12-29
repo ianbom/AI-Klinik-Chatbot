@@ -5,13 +5,11 @@ import * as React from "react";
 import {
   type ColumnDef,
   type SortingState,
+  type OnChangeFn,
+  type PaginationState,
   type VisibilityState,
-  type ColumnFiltersState,
   flexRender,
   getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
 import {
@@ -20,7 +18,6 @@ import {
   IconChevronsLeft,
   IconChevronsRight,
   IconAdjustmentsHorizontal,
-  IconSearch,
   IconArrowsSort,
   IconArrowUp,
   IconArrowDown,
@@ -35,7 +32,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -68,8 +65,14 @@ function SummaryTile({ label, value }: { label: string; value: number }) {
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
-  searchKey?: string;
-  searchPlaceholder?: string;
+  remote: {
+    total: number;
+    loading: boolean;
+    pagination: PaginationState;
+    onPaginationChange: OnChangeFn<PaginationState>;
+    sorting: SortingState;
+    onSortingChange: OnChangeFn<SortingState>;
+  };
   summary: Record<string, number>;
   toolbar?: React.ReactNode;
 }
@@ -77,15 +80,17 @@ interface DataTableProps<TData, TValue> {
 export function DataTable<TData, TValue>({
   columns,
   data,
-  searchKey,
-  searchPlaceholder = "Search…",
+  remote,
   toolbar,
   summary,
 }: DataTableProps<TData, TValue>) {
-  const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    [],
-  );
+  const {
+    pagination,
+    onPaginationChange,
+    sorting,
+    onSortingChange,
+    total: totalCount,
+  } = remote;
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({});
 
@@ -93,20 +98,16 @@ export function DataTable<TData, TValue>({
   const table = useReactTable({
     data,
     columns,
-    state: { sorting, columnFilters, columnVisibility },
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
+    state: { pagination, sorting, columnVisibility },
+    onSortingChange,
+    onPaginationChange,
+    manualSorting: true,
+    manualPagination: true,
+    rowCount: totalCount,
     onColumnVisibilityChange: setColumnVisibility,
 
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    initialState: { pagination: { pageSize: 8 } },
   });
-
-  const totalCount = table.getFilteredRowModel().rows.length;
-
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -117,23 +118,6 @@ export function DataTable<TData, TValue>({
       <Card className="min-w-0">
         <CardContent className="space-y-4 px-0">
           <div className="flex flex-wrap items-center gap-3 px-6">
-            {searchKey && (
-              <div className="relative w-full sm:max-w-xs">
-                <IconSearch className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  value={
-                    (table.getColumn(searchKey)?.getFilterValue() as string) ??
-                    ""
-                  }
-                  onChange={(e) =>
-                    table.getColumn(searchKey)?.setFilterValue(e.target.value)
-                  }
-                  aria-label={searchPlaceholder}
-                  placeholder={searchPlaceholder}
-                  className="pl-9"
-                />
-              </div>
-            )}
             <>
               {toolbar}
               <DropdownMenu>
@@ -205,7 +189,7 @@ export function DataTable<TData, TValue>({
                       colSpan={columns.length}
                       className="h-24 text-center text-muted-foreground"
                     >
-                      Tidak ada data.
+                      {remote.loading ? "Memuat…" : "Tidak ada data."}
                     </TableCell>
                   </TableRow>
                 )}

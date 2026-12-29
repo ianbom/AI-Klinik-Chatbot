@@ -1,6 +1,6 @@
 # Halaman admin K08
 
-Rute tersedia di [demo frontend](../../frontend/README.md). Tab baru langsung mendapat sesi admin simulasi. Tombol Buat Booking di ringkasan dan daftar booking menyimulasikan pesanan masuk khusus untuk demo. Produksi tetap memerlukan autentikasi server.
+Semua halaman [dashboard](../../frontend/README.md) selain login memerlukan sesi FastAPI. Buat Booking di ringkasan dan daftar booking menyimpan reservasi ke PostgreSQL. Notifikasi tampil sebagai Belum dikirim.
 
 | Halaman | Tindakan dan bukti sukses |
 | --- | --- |

@@ -7,14 +7,13 @@ import { IconChevronLeft, IconChevronRight, IconX } from "@tabler/icons-react";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { useClinic } from "@/clinic/store";
+import { useClinic, useMutation, useResource, Loading } from "@/clinic/store";
 import {
   dateLabel,
   days,
   hours,
-  impacted,
+  type Booking,
   minutes,
-  notify,
   now,
   overlaps,
   shift,
@@ -28,17 +27,21 @@ import { cn } from "@/lib/utils";
 export default function Schedule() {
   const { data } = useClinic();
   const params = useSearchParams();
-  const [id, setId] = useState(Number(params.get("doctor")));
-  const doc = data.doctors[id] ?? data.doctors[0];
+  const [id, setId] = useState(params.get("doctor") ?? "");
+  const selected = data.doctors.find((d) => d.id === id) ?? data.doctors[0];
+  const schedule = useResource<
+    Pick<Doctor, "week" | "exceptions" | "version"> & { bookings: Booking[] }
+  >(selected ? "doctors/" + selected.id + "/schedule" : "");
   const [day, select] = useState(today);
   const [mode, setMode] = useState("");
   const first = day.slice(0, 7) + "-01";
   const last = shift(first, 32).slice(0, 7) + "-01";
   const start = shift(first, -weekday(first));
   const dates = Array.from({ length: 42 }, (_, i) => shift(start, i));
-  const list = data.bookings.filter(
-    (b) => b.doctor === doc.id && b.status === "confirmed",
-  );
+  if (!selected) return <p>Tambahkan dokter terlebih dahulu.</p>;
+  if (!schedule.value) return <Loading {...schedule} />;
+  const doc = { ...selected, ...schedule.value };
+  const list = schedule.value.bookings;
   const affected = list.filter((b) => b.affected);
   const month = new Date(first).toLocaleDateString("id-ID", {
     month: "long",
@@ -54,7 +57,7 @@ export default function Schedule() {
         <Pick
           label="Dokter"
           value={doc.id}
-          onChange={(e) => setId(+e.target.value)}
+          onChange={(e) => setId(e.target.value)}
         >
           {data.doctors.map((d) => (
             <option value={d.id} key={d.id}>
@@ -238,7 +241,8 @@ function Editor({
   weekly: boolean;
   close: () => void;
 }) {
-  const { data, save } = useClinic();
+  const { save, busy } = useMutation();
+  const [added, setAdded] = useState<Booking[]>([]);
   const [index, setIndex] = useState(weekday(day));
   const [slots, setSlots] = useState(
     weekly ? doc.week[index] : hours(doc, day),
@@ -246,30 +250,30 @@ function Editor({
   const [time, setTime] = useState("08:00");
   const [restore, setRestore] = useState(false);
   const [preview, setPreview] = useState(false);
-  const next = structuredClone(doc);
-  if (weekly) next.week[index] = slots;
-  else if (restore) delete next.exceptions[day];
-  else next.exceptions[day] = slots;
-  const affected = impacted(next, data.bookings);
-  const added = affected.filter((b) => !b.affected);
-  function commit() {
-    const doctors = data.doctors.slice();
-    doctors[doc.id] = next;
-    let chats = data.chats;
-    for (const b of added)
-      chats = notify(
-        chats,
-        b.phone,
-        `Jadwal ${doc.name} pada ${dateLabel(b.day)} pukul ${b.hour} WIB berubah. Admin akan menindaklanjuti booking ${b.code}.`,
-      );
-    const bookings = data.bookings.map((b) =>
-      b.doctor === doc.id && b.status === "confirmed"
-        ? { ...b, affected: affected.includes(b) }
-        : b,
+  async function submit(preview: boolean) {
+    const payload = {
+      ...(weekly ? { weekday: index || 7 } : { day }),
+      version: doc.version,
+      slots,
+      restore,
+      preview,
+      affected: added.map((b) => b.id),
+    };
+    const result = await save<{ affected: Booking[] }>(
+      "doctors/" + doc.id + "/schedule",
+      "PUT",
+      payload,
+      preview ? "" : "Jadwal disimpan",
+      () => setPreview(false),
     );
-    save({ doctors, bookings, chats }, "Mengubah jadwal", doc.name);
-    if (added.length)
-      toast.success(added.length + " notifikasi terkirim (simulasi)");
+    if (!result) return;
+    if (preview) {
+      setAdded(result.affected);
+      setPreview(true);
+      return;
+    }
+    if (result.affected.length)
+      toast.info(result.affected.length + " notifikasi belum dikirim");
     close();
   }
   return (
@@ -298,8 +302,8 @@ function Editor({
                 : "Libur"}
           </p>
           <p className="text-sm">
-            {added.length} booking baru terdampak. Pemesan akan menerima
-            notifikasi simulasi. Status tetap terkonfirmasi sampai admin
+            {added.length} booking baru terdampak. Notifikasi akan disimpan
+            sebagai belum dikirim. Status tetap terkonfirmasi sampai admin
             menindaklanjuti.
           </p>
           {added.map((b) => (
@@ -310,7 +314,9 @@ function Editor({
           <Button variant="outline" onClick={() => setPreview(false)}>
             Kembali
           </Button>
-          <Button onClick={commit}>Simpan jadwal</Button>
+          <Button disabled={busy} onClick={() => submit(false)}>
+            Simpan jadwal
+          </Button>
         </>
       ) : (
         <>
@@ -390,7 +396,9 @@ function Editor({
               Gunakan pola mingguan
             </Button>
           )}
-          <Button onClick={() => setPreview(true)}>Tinjau dampak</Button>
+          <Button disabled={busy} onClick={() => submit(true)}>
+            Tinjau dampak
+          </Button>
         </>
       )}
     </Modal>

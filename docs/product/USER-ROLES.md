@@ -3,7 +3,7 @@
 | Tindakan | Pemesan WhatsApp | Admin tunggal |
 | --- | --- | --- |
 | Baca profil dan slot | Ya | Ya |
-| Booking | Setelah konfirmasi | Melihat dan mengelola hasil |
+| Booking | Setelah konfirmasi | Membuat, melihat dan mengelola booking |
 | Cek kode | Hanya nomor pemesan | Seluruh booking |
 | Koreksi pasien | Setelah verifikasi dan konfirmasi | Melalui dashboard dengan audit |
 | Mengubah status dan jadwal | Dilarang | Ya |

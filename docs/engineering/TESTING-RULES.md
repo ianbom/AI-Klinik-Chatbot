@@ -1,6 +1,6 @@
 # Rencana verifikasi
 
-[Tes Playwright demo](../../frontend/tests/demo.mjs) menggunakan data sintetis. Ikuti [petunjuk lokal](../../frontend/README.md). Uji transaksi PostgreSQL, keamanan server dan integrasi penyedia masih direncanakan.
+Jalankan [uji integrasi PostgreSQL](../../backend/README.md) dan [Playwright](../../frontend/tests/clinic.mjs) pada database uji terpisah. Uji chatbot dan penyedia ditunda.
 
 | Cakupan | Pemeriksaan |
 | --- | --- |
