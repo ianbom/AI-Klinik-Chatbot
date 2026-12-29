@@ -1,0 +1,7 @@
+# Privasi dan keamanan K09
+
+Simpan draf, chat tersaring dan data pasien tanpa penghapusan otomatis sesuai keputusan klinik. Kedaluwarsa sesi dan validitas slot tetap berlaku. Sebelum produksi, tinjau dasar retensi, hak subjek data, pemberitahuan privasi dan perlindungan backup sesuai ketentuan yang berlaku.
+
+Tangkap identitas melalui handler khusus, termasuk bila dikirim di luar urutan. Teruskan hanya bidang administratif yang diizinkan. Bila pemisahan meragukan, minta ulang tanpa meneruskan pesan mentah. Lindungi identitas saat transit dan saat tersimpan. Pisahkan kunci, rotasi dengan prosedur pemulihan dan batasi akses operator.
+
+Gunakan parameter SQL, encoding keluaran, batas ukuran payload, pembatasan request dan validasi skema. Jangan render HTML chat atau terima lampiran. Rahasia hanya di server. Nonaktifkan logging body dan tracing sensitif. Uji akses lintas objek, XSS tersimpan, CSRF, replay dan injeksi instruksi sebelum rilis.
