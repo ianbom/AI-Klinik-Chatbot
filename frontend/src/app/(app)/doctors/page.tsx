@@ -60,13 +60,12 @@ export default function Doctors() {
             <Pick
               label="Filter spesialisasi"
               value={specialty}
-              onChange={(e) => filter(e.target.value)}
-            >
-              <option value="">Semua spesialisasi</option>
-              {[...new Set(data.doctors.map((d) => d.specialty))].map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </Pick>
+              onChange={filter}
+              all="Semua spesialisasi"
+              options={[...new Set(data.doctors.map((d) => d.specialty))].map(
+                (value) => ({ value, label: value }),
+              )}
+            />
           </>
         }
         columns={[

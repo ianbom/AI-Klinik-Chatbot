@@ -161,10 +161,12 @@ async def test_clinic():
 if __name__ == "__main__":
     import uvicorn
 
+    from . import conftest as _config  # noqa: F401
+
+    # isort: split
+    # Load the test DATABASE_URL before creating the engine.
     from app.core.database import engine
     from app.main import app
-
-    from . import conftest as _config  # noqa: F401
 
     @app.get("/test-database")
     async def test_database_name():

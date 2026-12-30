@@ -13,7 +13,14 @@ import {
   type PatientRow,
   type Booking,
 } from "@/clinic/model";
-import { blank, Pick, Modal, PatientFields, StatusBadge } from "@/clinic/ui";
+import {
+  blank,
+  genders,
+  Pick,
+  Modal,
+  PatientFields,
+  StatusBadge,
+} from "@/clinic/ui";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
 export default function Patients() {
@@ -68,12 +75,10 @@ export default function Patients() {
             <Pick
               label="Filter jenis kelamin"
               value={gender}
-              onChange={(e) => filter(e.target.value)}
-            >
-              <option value="">Semua pasien</option>
-              <option>Laki-laki</option>
-              <option>Perempuan</option>
-            </Pick>
+              onChange={filter}
+              all="Semua pasien"
+              options={genders}
+            />
           </>
         }
         columns={[

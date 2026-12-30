@@ -15,7 +15,7 @@ import {
 } from "@/clinic/store";
 import { labels, dateLabel, type Booking, type Status } from "@/clinic/model";
 import { Details, NewBooking } from "@/clinic/booking";
-import { StatusBadge, Pick } from "@/clinic/ui";
+import { StatusBadge, Pick, DatePicker } from "@/clinic/ui";
 export default function Bookings() {
   const { data } = useClinic(),
     params = useSearchParams();
@@ -82,33 +82,28 @@ export default function Bookings() {
             <Pick
               label="Filter dokter"
               value={doctor}
-              onChange={(e) => setDoctor(e.target.value)}
-            >
-              <option value="">Semua dokter</option>
-              {data.doctors.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
-              ))}
-            </Pick>
+              onChange={setDoctor}
+              all="Semua dokter"
+              options={data.doctors.map((d) => ({
+                value: d.id,
+                label: d.name,
+              }))}
+            />
             <Pick
               label="Filter status"
               value={status}
-              onChange={(e) => setStatus(e.target.value)}
-            >
-              <option value="">Semua status</option>
-              {Object.entries(labels).map(([id, v]) => (
-                <option key={id} value={id}>
-                  {v}
-                </option>
-              ))}
-            </Pick>
-            <Input
-              type="date"
-              className="w-auto"
-              aria-label="Filter tanggal"
+              onChange={setStatus}
+              all="Semua status"
+              options={Object.entries(labels).map(([value, label]) => ({
+                value,
+                label,
+              }))}
+            />
+            <DatePicker
+              label="Filter tanggal"
+              filter
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={setDate}
             />
           </>
         }

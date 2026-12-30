@@ -22,6 +22,12 @@ page.on("response", (r) => {
 });
 const button = (name) => page.getByRole("button", { name, exact: true });
 const field = (name) => page.getByLabel(name, { exact: true });
+const pick = async (name, option) => {
+  await page.getByRole("combobox", { name, exact: true }).click();
+  await page.getByRole("option", { name: option, exact: true }).click();
+};
+const calendarDay = (value) =>
+  page.locator('[data-slot="calendar"] button[data-day="' + value + '"]');
 const go = async (path) => {
   await page.goto(path);
   await page.locator("h1").first().waitFor();
@@ -53,6 +59,7 @@ try {
   });
   await page.goto("/");
   await page.waitForURL("**/login");
+  await page.waitForLoadState("networkidle");
   await field("Email").fill(process.env.ADMIN_LOGIN);
   await field("Kata sandi").fill(process.env.ADMIN_PASSWORD);
   await button("Masuk").click();
@@ -65,14 +72,23 @@ try {
   await page.getByText("Profil dokter disimpan").waitFor();
   await go("/dashboard");
   await button("Buat Booking").click();
-  await field("Tanggal konsultasi").fill(day);
+  await button("Tanggal konsultasi").click();
+  if (
+    day.slice(0, 7) !==
+    new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 7)
+  )
+    await page.locator("[data-slot=calendar] .rdp-button_next").click();
+  await calendarDay(day).click();
   await page.locator("fieldset button").first().click();
   await field("WhatsApp pemesan").fill("080000000000");
-  await field("Pasien").selectOption("new");
+  await pick("Pasien", "+ Pasien baru");
   await field("Nama lengkap").fill("Pasien Integrasi");
   await field("NIK").fill(nik);
-  await field("Jenis kelamin").selectOption("Perempuan");
-  await field("Tanggal lahir").fill("1995-01-02");
+  await pick("Jenis kelamin", "Perempuan");
+  await button("Tanggal lahir").click();
+  await pick("Tahun", "1995");
+  await pick("Bulan", "Jan");
+  await calendarDay("1995-01-02").click();
   await field("Alamat").fill("Jalan Contoh");
   await button("Tinjau booking").click();
   await button("Konfirmasi").click();
@@ -104,15 +120,13 @@ try {
   await field("Cari kode").fill(code);
   await button(code).click();
   await button("Pindah jadwal").click();
-  await field("Dokter").selectOption({
-    label: "dr. Citra Larasati, Sp.A · Anak",
-  });
+  await pick("Dokter", "dr. Citra Larasati, Sp.A · Anak");
   await page.locator("fieldset button").first().click();
   await button("Tinjau booking").click();
   await button("Konfirmasi").click();
   await page.getByText("Booking berhasil", { exact: true }).waitFor();
   await go("/bookings?code=" + code);
-  await field("Status baru").selectOption("cancelled");
+  await pick("Status baru", "Dibatalkan");
   await button("Konfirmasi · Dibatalkan").click();
   await page.getByText("Status diperbarui").waitFor();
   const download = page.waitForEvent("download");

@@ -17,6 +17,7 @@ class Config(BaseSettings):
     fonnte_webhook_secret: SecretStr = SecretStr("")
     deepseek_api_key: SecretStr = SecretStr("")
     deepseek_model: str = "deepseek-flash"
+    clinic_admin_contact: str = Field(default="", pattern=r"^(?:\+?[0-9]{8,15})?$")
     chatbot_test_mode: bool = True
     chatbot_allowed_numbers: str = ""
 

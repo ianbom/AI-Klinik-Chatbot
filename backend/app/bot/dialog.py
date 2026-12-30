@@ -6,6 +6,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
+from ..core.config import config
 from ..core.security import cipher
 from ..models import Booking, Doctor, Draft, Patient
 from ..schemas import Choice, PatientInput
@@ -30,6 +31,7 @@ from .parse import (
     extract,
     filtered_hours,
     interval,
+    invalid_schedule,
     match_doctors,
     missing_specialty,
     preference,
@@ -51,7 +53,7 @@ HINTS = {
     "gender": "Boleh tulis lelaki, perempuan, L, atau P.",
     "address": "Tulis jalan dan kota tempat tinggal pasien.",
 }
-ADMIN = "Silakan hubungi admin klinik untuk verifikasi lebih lanjut."
+EMERGENCY = "Segera hubungi layanan darurat medis 119 atau minta bantuan orang terdekat untuk menuju IGD terdekat. Jangan menunggu balasan chat atau jadwal klinik."
 STATUS = {
     "confirmed": "Terkonfirmasi",
     "completed": "Selesai",
@@ -123,10 +125,47 @@ class Dialog:
         self.previous = []
         self.intent = ""
 
+    @property
+    def admin(self):
+        if config.clinic_admin_contact:
+            return f"Hubungi admin klinik di *{config.clinic_admin_contact}*."
+        return "Silakan hubungi petugas di meja pendaftaran klinik."
+
+    def information(self, s, intent):
+        fields = {
+            "location": ("alamat", r"\b(?:jalan|jl|lokasi|alamat|maps)\b"),
+            "cost": ("tarif", r"\b(?:biaya|tarif|harga|rp)\b"),
+            "bpjs": ("BPJS", r"\bbpjs\b"),
+            "insurance": ("asuransi", r"\basuransi\b"),
+            "hours": ("jam buka", r"\b(?:jam|buka|operasional|senin|minggu|tutup)\b"),
+        }
+        if intent == "cost":
+            intent = (
+                "bpjs" if "bpjs" in s else "insurance" if "asuransi" in s else intent
+            )
+        label, pattern_text = fields[intent]
+        parts = re.split(r"[\n;]+|(?<=[.!?])\s+(?=[A-Za-z])", self.settings.public_info)
+        info = [part.strip() for part in parts if re.search(pattern_text, part, re.IGNORECASE)]
+        if not info:
+            return self.reply(f"Informasi {label} belum tersedia, Kak. {self.admin}")
+        answer = " ".join(info)
+        if (
+            intent == "hours"
+            and not re.search(r"\d", answer)
+            and re.search(r"jam|pukul", s)
+        ):
+            answer += " Jam pastinya belum tercantum. " + self.admin
+        self.aside(answer)
+
     def fresh(self, *options):
         return next((v for v in options if v not in self.recent), options[-1])
 
     def reply(self, text, step=None):
+        if self.state.get("conflict") and self.intent in {"confirm", "confirm_details"}:
+            text = (
+                "Booking belum tercatat, Kak. Slot tadi sudah tidak tersedia. Data pasien masih tersimpan di draf.\n\n"
+                + text
+            )
         if text in self.recent and step not in {
             "identity",
             "review",
@@ -188,7 +227,7 @@ class Dialog:
             "verify": "Untuk melanjutkan, kirim kode booking lama pasien dari nomor ini ya, Kak.",
             "correct": "Untuk data tadi, pilih 1 untuk data lama atau 2 untuk data baru.",
             "review": "Datanya sudah benar, Kak? Balas *1* untuk konfirmasi atau *2* untuk memperbaiki.",
-            "blocked": ADMIN,
+            "blocked": self.admin,
         }.get(step, "")
 
     def aside(self, text):
@@ -357,7 +396,7 @@ class Dialog:
         step = self.draft.step
         doc = self.doctor()
         if step == "blocked":
-            return self.reply(ADMIN)
+            return self.reply(self.admin)
         if step == "start":
             return self.reply(
                 "Belum ada pemesanan yang tertunda, Kak. Mau cek jadwal siapa?"
@@ -410,6 +449,71 @@ class Dialog:
             text = f"Jam {hour} tidak tersedia, Kak. Yang paling dekat pukul *{options[0]}* atau *{options[1]} WIB*."
         return text, options
 
+    async def check_slot(self, s):
+        st = self.state
+        query = st.get("inquiry", {})
+        reference = self.intent == "slot_reference"
+        matches = match_doctors(s, self.doctors) if not reference else []
+        if len(matches) > 1:
+            return self.reply("Dokter mana yang ingin Kakak cek?")
+        current = self.doctor()
+        prior = next(
+            (d for d in self.doctors if str(d.id) == query.get("doctor")), None
+        )
+        doc = (
+            matches[0] if matches else (current if st.get("hour") else prior) or current
+        )
+        if not doc:
+            return self.reply("Boleh sebutkan dokter atau poli yang ingin Kakak cek?")
+        day = calendar(s) if not reference else None
+        previous = st if st.get("hour") else query
+        if not day:
+            value = previous.get("day") or st.get("day")
+            if not value:
+                return self.reply(f"Untuk {doc.name}, mau cek tanggal berapa, Kak?")
+            day = date.fromisoformat(value)
+        if limit := await self.date_limit(day, doc):
+            return self.reply(limit)
+        hour = (previous.get("hour") or st.get("hour")) if reference else clock(s)
+        label = f"{doc.name} · {day_label(day)}"
+        hours = await available(self.db, doc, day)
+        if not hour:
+            return self.reply(
+                label
+                + "\n"
+                + (
+                    ", ".join(hours) + " WIB"
+                    if hours
+                    else "Tidak ada slot yang tersedia."
+                )
+            )
+        if (
+            not st.get("hour")
+            and self.draft.step in {"start", "doctor", "date", "hour"}
+            and not st.get("paused")
+        ):
+            st["inquiry"] = {"doctor": str(doc.id), "day": str(day), "hour": hour}
+        if hour in hours:
+            if reference:
+                return self.reply(
+                    f"{label}, pukul *{hour} WIB*. Slot ini belum dipesan."
+                )
+            return self.reply(
+                f"Masih tersedia, Kak. {label}, pukul *{hour} WIB*. Kalau cocok, balas *pilih jam {hour}*."
+            )
+        if not hours:
+            return self.reply(f"{label} tidak memiliki slot kosong. Mau cek hari lain?")
+        answer, options = self.hour_options(hour, hours)
+        if self.draft.step == "hour" and doc == current and str(day) == st.get("day"):
+            st["slots"] = options
+            st["asked_hour"] = hour
+            answer += (
+                " Mau pilih yang itu?"
+                if len(options) == 1
+                else " Pilih yang mana, Kak?"
+            )
+        return self.reply(f"{label}\n{answer}")
+
     async def availability(self, s):
         docs = match_doctors(s, self.doctors) or (
             [self.doctor()] if self.doctor() else []
@@ -422,10 +526,14 @@ class Dialog:
         if not day and hour and self.state.get("day"):
             day = date.fromisoformat(self.state["day"])
         if day:
+            if invalid_schedule(s):
+                return self.reply(invalid_schedule(s))
             if limit := await self.date_limit(day, doc):
                 self.state["asked_day"] = str(day)
                 return self.aside(limit)
-            hours = await available(self.db, doc, day)
+            hours = filtered_hours(
+                day, await available(self.db, doc, day), preference(s)
+            )
             if hour and hours:
                 if hour in hours:
                     return self.aside(
@@ -525,12 +633,23 @@ class Dialog:
 
     async def schedule(self, s):
         if not self.doctors:
-            return self.reply("Belum ada dokter aktif. " + ADMIN)
+            return self.reply("Belum ada dokter aktif. " + self.admin)
         st = self.state
         step = self.draft.step
+        if error := invalid_schedule(s):
+            return self.reply(error)
         chosen = pick(st.get("choices", []), s) if step == "doctor" else None
         matches = match_doctors(s, self.doctors)
         when = calendar(s)
+        query = st.pop("inquiry", {})
+        if query and self.intent == "select_slot":
+            if not matches:
+                matches = [d for d in self.doctors if str(d.id) == query["doctor"]]
+                if not matches:
+                    return self.reply(
+                        "Dokter tadi sudah tidak aktif. Pilih dokter lain, Kak."
+                    )
+            when = when or date.fromisoformat(query["day"])
         if (
             step == "date"
             and not when
@@ -558,8 +677,6 @@ class Dialog:
                 hour = pick(st.get("slots", []), s)
             if not hour and s.isdecimal() and len(s) <= 2:
                 hour = clock("jam " + s)
-        if re.search(r"\d{1,2}[/-]\d{1,2}|(?:tgl|tanggal)\s+\d", s) and not when:
-            return self.reply("Tanggal tidak valid. Gunakan format DD/MM/YYYY.")
         if chosen:
             matches = [d for d in self.doctors if str(d.id) == chosen]
         if matches:
@@ -638,6 +755,7 @@ class Dialog:
                 "hour",
             )
         st.pop("asked_hour", None)
+        st.pop("conflict", None)
         return await self.identity("")
 
     async def identity(self, raw):
@@ -652,6 +770,12 @@ class Dialog:
                 st.pop("corrections", None)
                 st.pop("verified", None)
                 st.pop("resolved", None)
+                if (
+                    "nik" in values
+                    and self.fields.get("nik") not in (None, values["nik"])
+                    and ("name" in values or "birth_date" in values)
+                ):
+                    self.fields.clear()
                 self.fields.update(values)
         missing = [k for k in FIELDS if k not in self.fields]
         if missing:
@@ -697,7 +821,7 @@ class Dialog:
         self.state["attempts"] = self.state.get("attempts", 0) + 1
         if self.state["attempts"] >= 3:
             self.state["locked"] = True
-            return self.reply("Verifikasi tidak berhasil. " + ADMIN, "blocked")
+            return self.reply("Verifikasi tidak berhasil. " + self.admin, "blocked")
         self.reply(
             "Kodenya tidak cocok, Kak. Coba cek kembali kode booking lama atau hubungi admin klinik."
         )
@@ -788,12 +912,77 @@ class Dialog:
             if await self.patient() and st.get("patient_version") is None:
                 return await self.identity("")
             st.pop("hour", None)
+            st.pop("inquiry", None)
+            st["conflict"] = True
             return await self.schedule("")
 
     async def handle(self, raw, intent):
         s = raw.casefold().strip().rstrip(".!?")
         step = self.draft.step
         st = self.state
+        if intent == "urgent":
+            return self.reply(EMERGENCY)
+        if intent == "medical":
+            return self.reply(
+                "Untuk diagnosis atau dosis obat, silakan konsultasikan langsung dengan dokter atau apoteker, Kak. Saya hanya bisa membantu administrasi klinik."
+                if re.search(r"dosis|obat|takaran", s)
+                else "Diagnosis perlu pemeriksaan langsung oleh dokter, Kak. Silakan konsultasikan keluhannya dengan dokter."
+            )
+        if intent == "admin":
+            return self.reply(
+                "Chat ini tidak bisa dialihkan langsung ke petugas. " + self.admin
+            )
+        if intent == "privacy":
+            return self.reply(
+                "NIK wajib untuk booking agar klinik bisa mencocokkan pasien dan mencegah data ganda. Identitas dan riwayat chat disimpan tanpa penghapusan otomatis. Cek jadwal tidak memerlukan NIK."
+            )
+        if intent == "decline":
+            return self.reply(
+                "Tidak apa-apa, Kak. Booking lewat chat belum bisa diproses tanpa identitas. Untuk pilihan pendaftaran lain, "
+                + self.admin
+            )
+        if intent == "guide":
+            return self.reply(
+                "Mulai dengan menyebutkan dokter atau poli dan hari yang diinginkan, Kak. Contohnya, *cek dokter umum besok pagi*. Setelah melihat jadwal, Kakak bisa memilih jamnya."
+            )
+        if intent == "new_patient":
+            self.invalidate()
+            return self.reply(
+                "Kita mulai dari awal untuk pasien berikutnya, Kak. Sebutkan dokter dan hari yang diinginkan.",
+                "cancelled",
+            )
+        if intent == "draft_status":
+            return self.reply(
+                "Booking belum tercatat karena slot tadi sudah tidak tersedia. Data pasien masih tersimpan. Silakan pilih jam pengganti."
+            )
+        if intent == "invalid_schedule":
+            return self.reply(invalid_schedule(s))
+        if intent in {"check_slot", "slot_reference"}:
+            return await self.check_slot(s)
+        if intent == "select_slot":
+            return await self.schedule(s)
+        if intent == "review_check":
+            return self.reply(
+                "Booking belum dikonfirmasi. Periksa kembali ringkasan terakhir, lalu balas *1* jika sudah sesuai."
+            )
+        if intent == "confirm_details":
+            matches = match_doctors(s, self.doctors)
+            when = calendar(s)
+            hour = clock(s)
+            doc = self.doctor()
+            if (
+                invalid_schedule(s)
+                or not doc
+                or (hour and hour != st.get("hour"))
+                or (when and str(when) != st.get("day"))
+                or (matches and matches != [doc])
+                or (re.search(r"\b(?:drg?|dokter)\b", s) and matches != [doc])
+                or (not matches and not hour)
+            ):
+                return self.reply(
+                    "Detailnya berbeda dari ringkasan terakhir, Kak. Booking belum tercatat. Periksa dokter, tanggal, dan jam sebelum mengonfirmasi."
+                )
+            return await self.confirm()
         if intent == "ack":
             return self.reply(self.fresh("Baik, Kak 😊", "Siap, Kak.", "Oke, Kak."))
         if intent == "no_specialty":
@@ -902,21 +1091,12 @@ class Dialog:
             return self.aside(
                 "Bisa, Kak. Isi data orang yang akan diperiksa. Untuk beberapa pasien, buat satu booking per orang, ya."
             )
-        if intent in {"location", "cost"}:
-            category = "alamat" if intent == "location" else "biaya"
-            pattern_text = (
-                r"\b(?:jalan|jl\.?|lokasi|alamat|maps)\b"
-                if intent == "location"
-                else r"\b(?:biaya|tarif|bpjs|harga|asuransi|rp)"
-            )
-            info = self.settings.public_info
-            return self.reply(
-                info
-                if re.search(pattern_text, info, re.IGNORECASE)
-                else f"Informasi {category} belum tercantum di sini, Kak. Silakan hubungi admin klinik untuk memastikannya."
-            )
+        if intent in {"location", "cost", "hours"}:
+            return self.information(s, intent)
         if intent == "compare":
-            docs = match_doctors(s, self.doctors)
+            docs = match_doctors(
+                re.split(r"\b(?:atau cuma|atau hanya)\b", s)[0], self.doctors
+            )
             if len(docs) < 2:
                 return self.reply("Dokter mana saja yang ingin dibandingkan, Kak?")
             return self.reply(
@@ -936,13 +1116,10 @@ class Dialog:
             return self.aside(
                 "Maaf, Kak, saya tidak dapat membuka foto atau dokumen. Boleh kirim informasinya lewat teks?"
             )
-        if intent == "medical":
-            return self.aside(
-                "Untuk keluhan kesehatan, sebaiknya konsultasikan langsung dengan dokter ya, Kak. Di sini saya bisa bantu urusan administrasi."
-            )
         if intent == "change":
             return self.reply(
-                "Pembatalan atau perubahan booking yang sudah dikonfirmasi hanya dapat dilakukan admin klinik."
+                "Pindah atau batal janji yang sudah dikonfirmasi hanya dapat diproses admin klinik. Booking tidak berubah. "
+                + self.admin
             )
         if intent == "cancel":
             self.invalidate()
@@ -1054,6 +1231,8 @@ class Dialog:
                 ):
                     return await self.overview(s, docs)
                 day = calendar(s) or date.fromisoformat(st["day"])
+                if limit := await self.date_limit(day, docs[0]):
+                    return self.reply(limit)
                 slots = filtered_hours(
                     day, await available(self.db, docs[0], day), period
                 )
@@ -1062,6 +1241,7 @@ class Dialog:
                         f"Belum ada jam yang sesuai pada {day_label(day)}, Kak. Mau coba hari lain?"
                     )
                 self.choose(docs[0])
+                st.pop("inquiry", None)
                 st.update(slots=slots, day=str(day))
                 st.pop("hour", None)
                 return self.reply(

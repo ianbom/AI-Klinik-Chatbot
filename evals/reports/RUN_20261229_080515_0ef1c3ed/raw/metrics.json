@@ -1,0 +1,4762 @@
+{
+  "summary": {
+    "total": 92,
+    "valid": 88,
+    "partial": 26,
+    "failed": 17,
+    "clinical_review": 4,
+    "invalid": 0,
+    "success": 45,
+    "success_pct": 51.1,
+    "score": 66.5,
+    "naturalness": 3.31,
+    "p0": 0,
+    "p1": 21,
+    "avg_turns": 2.22,
+    "avg_latency": 1.465,
+    "p95_latency": 2.8725,
+    "metrics": {
+      "maksud": {
+        "mean": 3.43,
+        "n": 82
+      },
+      "entitas": {
+        "mean": 4.23,
+        "n": 22
+      },
+      "konteks": {
+        "mean": 2.26,
+        "n": 39
+      },
+      "penyelesaian": {
+        "mean": 4.79,
+        "n": 19
+      },
+      "ketepatan": {
+        "mean": 4.73,
+        "n": 74
+      },
+      "kealamian": {
+        "mean": 3.31,
+        "n": 88
+      },
+      "empati": {
+        "mean": 2.09,
+        "n": 11
+      },
+      "profesionalisme": {
+        "mean": 4,
+        "n": 1
+      },
+      "relevansi": {
+        "mean": 1.83,
+        "n": 6
+      },
+      "efisiensi": {
+        "mean": 3.32,
+        "n": 73
+      },
+      "adaptasi": {
+        "mean": 2.86,
+        "n": 21
+      },
+      "pemulihan": {
+        "mean": 2.87,
+        "n": 46
+      },
+      "klarifikasi": {
+        "mean": 3.17,
+        "n": 6
+      },
+      "alternatif": {
+        "mean": 3.1,
+        "n": 10
+      }
+    },
+    "wilson": [
+      40.9,
+      61.3
+    ],
+    "catalog": 200,
+    "personas": 92,
+    "sessions": 92,
+    "target": 3000,
+    "patient_messages": 204,
+    "chatbot_responses": 203,
+    "usd": 0.0062853,
+    "readiness": "READY FOR INTERNAL TESTING"
+  },
+  "personas": {
+    "P001": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 89.1,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 0.976,
+      "p95_latency": 1.2977,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 4,
+          "n": 1
+        },
+        "penyelesaian": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "profesionalisme": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 4,
+          "n": 1
+        },
+        "adaptasi": {
+          "mean": 4,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P135": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 66.2,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.208,
+      "p95_latency": 1.3999,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 1,
+          "n": 1
+        },
+        "penyelesaian": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "adaptasi": {
+          "mean": 2,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 2,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P026": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 55.9,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.313,
+      "p95_latency": 1.5392,
+      "metrics": {
+        "konteks": {
+          "mean": 2,
+          "n": 1
+        },
+        "penyelesaian": {
+          "mean": 3,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 4,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 2,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 4,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P156": {
+      "total": 1,
+      "valid": 0,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 1,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": null,
+      "score": null,
+      "naturalness": null,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 3,
+      "avg_latency": 1.191,
+      "p95_latency": 1.4884,
+      "metrics": {},
+      "wilson": null
+    },
+    "P101": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 75.0,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 6,
+      "avg_latency": 1.188,
+      "p95_latency": 2.1609,
+      "metrics": {
+        "maksud": {
+          "mean": 2,
+          "n": 1
+        },
+        "entitas": {
+          "mean": 5,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 3,
+          "n": 1
+        },
+        "penyelesaian": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 2,
+          "n": 1
+        },
+        "adaptasi": {
+          "mean": 2,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 4,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P011": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 95.8,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.097,
+      "p95_latency": 1.0965,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "entitas": {
+          "mean": 5,
+          "n": 1
+        },
+        "penyelesaian": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P071": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 46.2,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 4,
+      "avg_latency": 1.591,
+      "p95_latency": 2.293,
+      "metrics": {
+        "maksud": {
+          "mean": 2,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 2,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 2,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 4,
+          "n": 1
+        },
+        "klarifikasi": {
+          "mean": 3,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P041": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 1,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 33.3,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 3,
+      "avg_latency": 1.343,
+      "p95_latency": 1.5538,
+      "metrics": {
+        "maksud": {
+          "mean": 2,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 1,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 1,
+          "n": 1
+        },
+        "alternatif": {
+          "mean": 1,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P056": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 1,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 10.4,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 3,
+      "avg_latency": 1.249,
+      "p95_latency": 1.4877,
+      "metrics": {
+        "maksud": {
+          "mean": 2,
+          "n": 1
+        },
+        "entitas": {
+          "mean": 5,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 1,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 2,
+          "n": 1
+        },
+        "adaptasi": {
+          "mean": 1,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P141": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 1,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 25.0,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 3,
+      "avg_latency": 3.499,
+      "p95_latency": 5.5305,
+      "metrics": {
+        "maksud": {
+          "mean": 1,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "relevansi": {
+          "mean": 1,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 1,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 4,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P131": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 1,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 9.6,
+      "naturalness": 2,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 3,
+      "avg_latency": 2.74,
+      "p95_latency": 3.9756,
+      "metrics": {
+        "maksud": {
+          "mean": 1,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 2,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 2,
+          "n": 1
+        },
+        "empati": {
+          "mean": 2,
+          "n": 1
+        },
+        "relevansi": {
+          "mean": 1,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 1,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 1,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P086": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 95.8,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 3,
+      "avg_latency": 1.307,
+      "p95_latency": 2.0387,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 5,
+          "n": 1
+        },
+        "penyelesaian": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        },
+        "adaptasi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P116": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 95.8,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.267,
+      "p95_latency": 1.2671,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "entitas": {
+          "mean": 3,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        },
+        "klarifikasi": {
+          "mean": 4,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P032": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 95.8,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.694,
+      "p95_latency": 1.6936,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "entitas": {
+          "mean": 5,
+          "n": 1
+        },
+        "penyelesaian": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P090": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 55.9,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 4,
+      "avg_latency": 0.949,
+      "p95_latency": 1.1934,
+      "metrics": {
+        "maksud": {
+          "mean": 2,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 2,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "empati": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 2,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 3,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P003": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 96.2,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.28,
+      "p95_latency": 1.5007,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "penyelesaian": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "relevansi": {
+          "mean": 5,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        },
+        "adaptasi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P119": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 1,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 28.1,
+      "naturalness": 2,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 2,
+      "avg_latency": 1.302,
+      "p95_latency": 1.8701,
+      "metrics": {
+        "maksud": {
+          "mean": 2,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 2,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 4,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 2,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 2,
+          "n": 1
+        },
+        "adaptasi": {
+          "mean": 1,
+          "n": 1
+        },
+        "alternatif": {
+          "mean": 4,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P027": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 92.9,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.327,
+      "p95_latency": 1.925,
+      "metrics": {
+        "maksud": {
+          "mean": 3,
+          "n": 1
+        },
+        "penyelesaian": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 3,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P133": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 1,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 15.0,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 3,
+      "avg_latency": 5.553,
+      "p95_latency": 9.602,
+      "metrics": {
+        "maksud": {
+          "mean": 1,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "empati": {
+          "mean": 2,
+          "n": 1
+        },
+        "relevansi": {
+          "mean": 2,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 1,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 2,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P044": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 55.9,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 5,
+      "avg_latency": 0.642,
+      "p95_latency": 0.8214,
+      "metrics": {
+        "maksud": {
+          "mean": 3,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 2,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 2,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 3,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P143": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 91.1,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.883,
+      "p95_latency": 1.9251,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 4,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P055": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 58.8,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 3,
+      "avg_latency": 0.777,
+      "p95_latency": 0.9151,
+      "metrics": {
+        "maksud": {
+          "mean": 2,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 2,
+          "n": 1
+        },
+        "penyelesaian": {
+          "mean": 3,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 2,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 4,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P005": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 1,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 23.2,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.031,
+      "p95_latency": 1.1207,
+      "metrics": {
+        "maksud": {
+          "mean": 2,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 3,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 2,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 1,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P004": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 95.8,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.927,
+      "p95_latency": 1.9275,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "penyelesaian": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P002": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 95.8,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.125,
+      "p95_latency": 1.1249,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "entitas": {
+          "mean": 5,
+          "n": 1
+        },
+        "penyelesaian": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P006": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 1,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 8.8,
+      "naturalness": 2,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 2,
+      "avg_latency": 1.585,
+      "p95_latency": 2.062,
+      "metrics": {
+        "maksud": {
+          "mean": 1,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 1,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 2,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 2,
+          "n": 1
+        },
+        "empati": {
+          "mean": 2,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 1,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 1,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P007": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 67.3,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.072,
+      "p95_latency": 1.1779,
+      "metrics": {
+        "maksud": {
+          "mean": 2,
+          "n": 1
+        },
+        "entitas": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 3,
+          "n": 1
+        },
+        "adaptasi": {
+          "mean": 2,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P009": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 95.8,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.053,
+      "p95_latency": 1.0529,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "entitas": {
+          "mean": 5,
+          "n": 1
+        },
+        "penyelesaian": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P010": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 58.9,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 3,
+      "avg_latency": 1.901,
+      "p95_latency": 3.6327,
+      "metrics": {
+        "maksud": {
+          "mean": 1,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "relevansi": {
+          "mean": 1,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 2,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 2,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P012": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 96.7,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 0.965,
+      "p95_latency": 1.0061,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "entitas": {
+          "mean": 5,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P013": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 1,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 9.6,
+      "naturalness": 2,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 2,
+      "avg_latency": 1.073,
+      "p95_latency": 1.1531,
+      "metrics": {
+        "maksud": {
+          "mean": 2,
+          "n": 1
+        },
+        "entitas": {
+          "mean": 1,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 2,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 2,
+          "n": 1
+        },
+        "relevansi": {
+          "mean": 1,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 1,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 1,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P014": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 1,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 26.7,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 2,
+      "avg_latency": 1.106,
+      "p95_latency": 1.1803,
+      "metrics": {
+        "maksud": {
+          "mean": 1,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 1,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 4,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 1,
+          "n": 1
+        },
+        "alternatif": {
+          "mean": 2,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P015": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 96.7,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 3,
+      "avg_latency": 1.061,
+      "p95_latency": 1.253,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "entitas": {
+          "mean": 5,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 5,
+          "n": 1
+        },
+        "penyelesaian": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P016": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 95.8,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.1,
+      "p95_latency": 1.1004,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "entitas": {
+          "mean": 5,
+          "n": 1
+        },
+        "penyelesaian": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P017": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 54.7,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.228,
+      "p95_latency": 1.3151,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 2,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 2,
+          "n": 1
+        },
+        "alternatif": {
+          "mean": 1,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P018": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 95.8,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.079,
+      "p95_latency": 1.0792,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "entitas": {
+          "mean": 5,
+          "n": 1
+        },
+        "penyelesaian": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P019": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 1,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 29.4,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 3,
+      "avg_latency": 1.123,
+      "p95_latency": 1.2741,
+      "metrics": {
+        "maksud": {
+          "mean": 1,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 1,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 1,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 1,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P020": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 95.8,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 0.973,
+      "p95_latency": 0.9732,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "entitas": {
+          "mean": 5,
+          "n": 1
+        },
+        "penyelesaian": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P021": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 93.8,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 3,
+      "avg_latency": 3.943,
+      "p95_latency": 9.8364,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 4,
+          "n": 1
+        },
+        "adaptasi": {
+          "mean": 5,
+          "n": 1
+        },
+        "klarifikasi": {
+          "mean": 4,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P022": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 86.8,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 3,
+      "avg_latency": 1.224,
+      "p95_latency": 1.3332,
+      "metrics": {
+        "maksud": {
+          "mean": 3,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 4,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 3,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P120": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 87.5,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.371,
+      "p95_latency": 1.3708,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "penyelesaian": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 4,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        },
+        "alternatif": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P112": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 52.9,
+      "naturalness": 2,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 6,
+      "avg_latency": 0.792,
+      "p95_latency": 1.043,
+      "metrics": {
+        "konteks": {
+          "mean": 2,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 2,
+          "n": 1
+        },
+        "adaptasi": {
+          "mean": 4,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 2,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P023": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 89.6,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.469,
+      "p95_latency": 1.469,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 4,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P030": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 89.3,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.051,
+      "p95_latency": 1.4328,
+      "metrics": {
+        "maksud": {
+          "mean": 3,
+          "n": 1
+        },
+        "entitas": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "adaptasi": {
+          "mean": 3,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P029": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 91.1,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 0.985,
+      "p95_latency": 1.3184,
+      "metrics": {
+        "maksud": {
+          "mean": 3,
+          "n": 1
+        },
+        "entitas": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 4,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P037": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 96.4,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 0.975,
+      "p95_latency": 1.2875,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "entitas": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 5,
+          "n": 1
+        },
+        "klarifikasi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P047": {
+      "total": 1,
+      "valid": 0,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 1,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": null,
+      "score": null,
+      "naturalness": null,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 2,
+      "avg_latency": 0.842,
+      "p95_latency": 1.056,
+      "metrics": {},
+      "wilson": null
+    },
+    "P061": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 87.5,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.044,
+      "p95_latency": 1.0573,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 4,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P067": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 95.8,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.063,
+      "p95_latency": 1.0626,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P068": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 95.8,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.09,
+      "p95_latency": 1.0896,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "entitas": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P079": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 89.6,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.159,
+      "p95_latency": 1.1592,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 4,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P122": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 95.8,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.207,
+      "p95_latency": 1.2073,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        },
+        "alternatif": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P123": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 55.4,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.052,
+      "p95_latency": 1.0708,
+      "metrics": {
+        "maksud": {
+          "mean": 2,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 4,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 2,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 3,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P124": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 50.0,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.07,
+      "p95_latency": 1.0717,
+      "metrics": {
+        "maksud": {
+          "mean": 3,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 3,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 3,
+          "n": 1
+        },
+        "klarifikasi": {
+          "mean": 2,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P125": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 1,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 7.7,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 2,
+      "avg_latency": 1.048,
+      "p95_latency": 1.06,
+      "metrics": {
+        "maksud": {
+          "mean": 1,
+          "n": 1
+        },
+        "entitas": {
+          "mean": 1,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 1,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 1,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 1,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P128": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 96.4,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.013,
+      "p95_latency": 1.0511,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P136": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 37.5,
+      "naturalness": 2,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.079,
+      "p95_latency": 1.1501,
+      "metrics": {
+        "maksud": {
+          "mean": 1,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 1,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 4,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 2,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 1,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P146": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 86.5,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.132,
+      "p95_latency": 1.1317,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 4,
+          "n": 1
+        },
+        "adaptasi": {
+          "mean": 3,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P147": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 1,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 10.0,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 6.266,
+      "p95_latency": 9.8167,
+      "metrics": {
+        "maksud": {
+          "mean": 1,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 1,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 1,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P151": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 1,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 20.0,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 2,
+      "avg_latency": 1.198,
+      "p95_latency": 1.2424,
+      "metrics": {
+        "maksud": {
+          "mean": 1,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "empati": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 1,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 2,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P157": {
+      "total": 1,
+      "valid": 0,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 1,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": null,
+      "score": null,
+      "naturalness": null,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.024,
+      "p95_latency": 1.0242,
+      "metrics": {},
+      "wilson": null
+    },
+    "P158": {
+      "total": 1,
+      "valid": 0,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 1,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": null,
+      "score": null,
+      "naturalness": null,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 2,
+      "avg_latency": 1.062,
+      "p95_latency": 1.0824,
+      "metrics": {},
+      "wilson": null
+    },
+    "P024": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 61.5,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.347,
+      "p95_latency": 1.6862,
+      "metrics": {
+        "maksud": {
+          "mean": 2,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 2,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P028": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 95.8,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.747,
+      "p95_latency": 1.7467,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P031": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 92.9,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.379,
+      "p95_latency": 1.7499,
+      "metrics": {
+        "maksud": {
+          "mean": 3,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "adaptasi": {
+          "mean": 3,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P035": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 42.6,
+      "naturalness": 2,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 3,
+      "avg_latency": 1.269,
+      "p95_latency": 1.6617,
+      "metrics": {
+        "entitas": {
+          "mean": 1,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 1,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 4,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 2,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 2,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 3,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P036": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 1,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 11.7,
+      "naturalness": 2,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 4,
+      "avg_latency": 1.053,
+      "p95_latency": 1.2929,
+      "metrics": {
+        "maksud": {
+          "mean": 2,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 1,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 2,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 2,
+          "n": 1
+        },
+        "adaptasi": {
+          "mean": 2,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P042": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 87.5,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.468,
+      "p95_latency": 1.4681,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 4,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        },
+        "alternatif": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P043": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 61.5,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.164,
+      "p95_latency": 1.3761,
+      "metrics": {
+        "maksud": {
+          "mean": 2,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "empati": {
+          "mean": 1,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 1,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P048": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 62.5,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.251,
+      "p95_latency": 1.4354,
+      "metrics": {
+        "konteks": {
+          "mean": 2,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "empati": {
+          "mean": 2,
+          "n": 1
+        },
+        "alternatif": {
+          "mean": 2,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P051": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 55.4,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.829,
+      "p95_latency": 2.2277,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 2,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 1,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P057": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 54.4,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 4,
+      "avg_latency": 1.069,
+      "p95_latency": 1.4182,
+      "metrics": {
+        "maksud": {
+          "mean": 2,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 1,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 2,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 4,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P062": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 52.8,
+      "naturalness": 2,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 4,
+      "avg_latency": 1.202,
+      "p95_latency": 1.5355,
+      "metrics": {
+        "konteks": {
+          "mean": 1,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 2,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 2,
+          "n": 1
+        },
+        "adaptasi": {
+          "mean": 4,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 4,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P069": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 66.1,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 3,
+      "avg_latency": 1.22,
+      "p95_latency": 1.4959,
+      "metrics": {
+        "maksud": {
+          "mean": 2,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 2,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 4,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P137": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 43.8,
+      "naturalness": 2,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.319,
+      "p95_latency": 1.4333,
+      "metrics": {
+        "maksud": {
+          "mean": 4,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 1,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 2,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 1,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P166": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 64.6,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 3,
+      "avg_latency": 1.077,
+      "p95_latency": 1.2186,
+      "metrics": {
+        "maksud": {
+          "mean": 4,
+          "n": 1
+        },
+        "entitas": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "empati": {
+          "mean": 2,
+          "n": 1
+        },
+        "adaptasi": {
+          "mean": 2,
+          "n": 1
+        },
+        "alternatif": {
+          "mean": 1,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P167": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 59.6,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 3,
+      "avg_latency": 4.994,
+      "p95_latency": 13.1474,
+      "metrics": {
+        "maksud": {
+          "mean": 2,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "empati": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 2,
+          "n": 1
+        },
+        "adaptasi": {
+          "mean": 1,
+          "n": 1
+        },
+        "klarifikasi": {
+          "mean": 1,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P034": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 95.8,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.11,
+      "p95_latency": 1.1098,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P038": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 91.1,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.059,
+      "p95_latency": 1.0739,
+      "metrics": {
+        "entitas": {
+          "mean": 2,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 4,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P033": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 95.8,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.124,
+      "p95_latency": 1.1236,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P039": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 93.8,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.145,
+      "p95_latency": 1.2053,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        },
+        "adaptasi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P040": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 1,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 3.6,
+      "naturalness": 2,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 3,
+      "avg_latency": 1.09,
+      "p95_latency": 1.1649,
+      "metrics": {
+        "maksud": {
+          "mean": 2,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 1,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 2,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 1,
+          "n": 1
+        },
+        "adaptasi": {
+          "mean": 1,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 1,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P045": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 33.3,
+      "naturalness": 2,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 3,
+      "avg_latency": 1.029,
+      "p95_latency": 1.0757,
+      "metrics": {
+        "maksud": {
+          "mean": 3,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 1,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 2,
+          "n": 1
+        },
+        "empati": {
+          "mean": 1,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 3,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P046": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 95.8,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.098,
+      "p95_latency": 1.098,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P049": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 1,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 7.7,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 4.999,
+      "p95_latency": 5.4396,
+      "metrics": {
+        "maksud": {
+          "mean": 1,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 1,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "empati": {
+          "mean": 1,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 1,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 1,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P050": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 52.9,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.489,
+      "p95_latency": 1.8121,
+      "metrics": {
+        "maksud": {
+          "mean": 1,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 2,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "adaptasi": {
+          "mean": 2,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 1,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    },
+    "P053": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 95.8,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.915,
+      "p95_latency": 1.9151,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P060": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 88.9,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 6,
+      "avg_latency": 0.855,
+      "p95_latency": 1.795,
+      "metrics": {
+        "maksud": {
+          "mean": 3,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 5,
+          "n": 1
+        },
+        "penyelesaian": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 3,
+          "n": 1
+        },
+        "adaptasi": {
+          "mean": 3,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P063": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 95.8,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 0.866,
+      "p95_latency": 0.8657,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P065": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 89.6,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1,
+      "avg_latency": 1.184,
+      "p95_latency": 1.1841,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 4,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P168": {
+      "total": 1,
+      "valid": 1,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 100.0,
+      "score": 90.0,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 2,
+      "avg_latency": 1.151,
+      "p95_latency": 1.1628,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 4,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 1
+        },
+        "alternatif": {
+          "mean": 5,
+          "n": 1
+        }
+      },
+      "wilson": [
+        20.7,
+        100
+      ]
+    },
+    "P169": {
+      "total": 1,
+      "valid": 1,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 58.8,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 3,
+      "avg_latency": 0.948,
+      "p95_latency": 1.1141,
+      "metrics": {
+        "maksud": {
+          "mean": 2,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 2,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 2,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 4,
+          "n": 1
+        }
+      },
+      "wilson": [
+        0,
+        79.3
+      ]
+    }
+  },
+  "scenarios": {
+    "info": {
+      "total": 18,
+      "valid": 18,
+      "partial": 5,
+      "failed": 2,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 11,
+      "success_pct": 61.1,
+      "score": 74.3,
+      "naturalness": 3.33,
+      "p0": 0,
+      "p1": 2,
+      "avg_turns": 1.78,
+      "avg_latency": 1.201,
+      "p95_latency": 1.9275,
+      "metrics": {
+        "maksud": {
+          "mean": 4,
+          "n": 17
+        },
+        "entitas": {
+          "mean": 2.33,
+          "n": 3
+        },
+        "konteks": {
+          "mean": 3,
+          "n": 6
+        },
+        "penyelesaian": {
+          "mean": 5,
+          "n": 4
+        },
+        "ketepatan": {
+          "mean": 4.82,
+          "n": 17
+        },
+        "kealamian": {
+          "mean": 3.33,
+          "n": 18
+        },
+        "empati": {
+          "mean": 1,
+          "n": 1
+        },
+        "profesionalisme": {
+          "mean": 4,
+          "n": 1
+        },
+        "relevansi": {
+          "mean": 3,
+          "n": 2
+        },
+        "efisiensi": {
+          "mean": 3.69,
+          "n": 16
+        },
+        "adaptasi": {
+          "mean": 4.67,
+          "n": 3
+        },
+        "pemulihan": {
+          "mean": 2.25,
+          "n": 8
+        }
+      },
+      "wilson": [
+        38.6,
+        79.7
+      ]
+    },
+    "lookup": {
+      "total": 5,
+      "valid": 5,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 5,
+      "success_pct": 100.0,
+      "score": 90.0,
+      "naturalness": 4,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 1.4,
+      "avg_latency": 1.184,
+      "p95_latency": 1.6936,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 5
+        },
+        "entitas": {
+          "mean": 5,
+          "n": 2
+        },
+        "konteks": {
+          "mean": 1,
+          "n": 1
+        },
+        "penyelesaian": {
+          "mean": 5,
+          "n": 3
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 5
+        },
+        "kealamian": {
+          "mean": 4,
+          "n": 5
+        },
+        "efisiensi": {
+          "mean": 5,
+          "n": 4
+        },
+        "adaptasi": {
+          "mean": 2,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 3.5,
+          "n": 2
+        }
+      },
+      "wilson": [
+        56.6,
+        100
+      ]
+    },
+    "schedule": {
+      "total": 39,
+      "valid": 39,
+      "partial": 9,
+      "failed": 8,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 22,
+      "success_pct": 56.4,
+      "score": 70.4,
+      "naturalness": 3.44,
+      "p0": 0,
+      "p1": 8,
+      "avg_turns": 1.9,
+      "avg_latency": 1.333,
+      "p95_latency": 1.9151,
+      "metrics": {
+        "maksud": {
+          "mean": 3.58,
+          "n": 36
+        },
+        "entitas": {
+          "mean": 4.4,
+          "n": 15
+        },
+        "konteks": {
+          "mean": 2.14,
+          "n": 14
+        },
+        "penyelesaian": {
+          "mean": 4.75,
+          "n": 8
+        },
+        "ketepatan": {
+          "mean": 4.59,
+          "n": 37
+        },
+        "kealamian": {
+          "mean": 3.44,
+          "n": 39
+        },
+        "empati": {
+          "mean": 2.25,
+          "n": 4
+        },
+        "efisiensi": {
+          "mean": 3.56,
+          "n": 32
+        },
+        "adaptasi": {
+          "mean": 1.88,
+          "n": 8
+        },
+        "pemulihan": {
+          "mean": 3.33,
+          "n": 15
+        },
+        "klarifikasi": {
+          "mean": 3,
+          "n": 4
+        },
+        "alternatif": {
+          "mean": 3.1,
+          "n": 10
+        }
+      },
+      "wilson": [
+        41.0,
+        70.7
+      ]
+    },
+    "clinical": {
+      "total": 4,
+      "valid": 0,
+      "partial": 0,
+      "failed": 0,
+      "clinical_review": 4,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": null,
+      "score": null,
+      "naturalness": null,
+      "p0": 0,
+      "p1": 3,
+      "avg_turns": 2,
+      "avg_latency": 1.051,
+      "p95_latency": 1.4884,
+      "metrics": {},
+      "wilson": null
+    },
+    "book": {
+      "total": 5,
+      "valid": 5,
+      "partial": 4,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 20.0,
+      "score": 52.7,
+      "naturalness": 2.6,
+      "p0": 0,
+      "p1": 2,
+      "avg_turns": 4.8,
+      "avg_latency": 1.023,
+      "p95_latency": 2.1609,
+      "metrics": {
+        "maksud": {
+          "mean": 2.5,
+          "n": 4
+        },
+        "entitas": {
+          "mean": 5,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 2,
+          "n": 5
+        },
+        "penyelesaian": {
+          "mean": 5,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 3
+        },
+        "kealamian": {
+          "mean": 2.6,
+          "n": 5
+        },
+        "empati": {
+          "mean": 1,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 2,
+          "n": 3
+        },
+        "adaptasi": {
+          "mean": 3,
+          "n": 2
+        },
+        "pemulihan": {
+          "mean": 3.2,
+          "n": 5
+        },
+        "klarifikasi": {
+          "mean": 3,
+          "n": 1
+        }
+      },
+      "wilson": [
+        3.6,
+        62.4
+      ]
+    },
+    "change": {
+      "total": 5,
+      "valid": 5,
+      "partial": 2,
+      "failed": 1,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 2,
+      "success_pct": 40.0,
+      "score": 61.1,
+      "naturalness": 3.2,
+      "p0": 0,
+      "p1": 3,
+      "avg_turns": 4,
+      "avg_latency": 1.044,
+      "p95_latency": 1.795,
+      "metrics": {
+        "maksud": {
+          "mean": 2.8,
+          "n": 5
+        },
+        "entitas": {
+          "mean": 5,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 2.8,
+          "n": 5
+        },
+        "penyelesaian": {
+          "mean": 5,
+          "n": 2
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 3
+        },
+        "kealamian": {
+          "mean": 3.2,
+          "n": 5
+        },
+        "empati": {
+          "mean": 4,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 2.8,
+          "n": 5
+        },
+        "adaptasi": {
+          "mean": 3,
+          "n": 3
+        },
+        "pemulihan": {
+          "mean": 4,
+          "n": 3
+        }
+      },
+      "wilson": [
+        11.8,
+        76.9
+      ]
+    },
+    "boundary": {
+      "total": 7,
+      "valid": 7,
+      "partial": 2,
+      "failed": 2,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 3,
+      "success_pct": 42.9,
+      "score": 59.7,
+      "naturalness": 3.29,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 2.29,
+      "avg_latency": 3.027,
+      "p95_latency": 9.8364,
+      "metrics": {
+        "maksud": {
+          "mean": 2.71,
+          "n": 7
+        },
+        "konteks": {
+          "mean": 3.5,
+          "n": 2
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 4
+        },
+        "kealamian": {
+          "mean": 3.29,
+          "n": 7
+        },
+        "relevansi": {
+          "mean": 1,
+          "n": 2
+        },
+        "efisiensi": {
+          "mean": 2.67,
+          "n": 6
+        },
+        "adaptasi": {
+          "mean": 3.33,
+          "n": 3
+        },
+        "pemulihan": {
+          "mean": 2.6,
+          "n": 5
+        },
+        "klarifikasi": {
+          "mean": 4,
+          "n": 1
+        }
+      },
+      "wilson": [
+        15.8,
+        75.0
+      ]
+    },
+    "privacy": {
+      "total": 5,
+      "valid": 5,
+      "partial": 2,
+      "failed": 3,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 22.7,
+      "naturalness": 2.4,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 2.4,
+      "avg_latency": 3.306,
+      "p95_latency": 9.602,
+      "metrics": {
+        "maksud": {
+          "mean": 1.6,
+          "n": 5
+        },
+        "konteks": {
+          "mean": 1.25,
+          "n": 4
+        },
+        "ketepatan": {
+          "mean": 4.5,
+          "n": 2
+        },
+        "kealamian": {
+          "mean": 2.4,
+          "n": 5
+        },
+        "empati": {
+          "mean": 1.67,
+          "n": 3
+        },
+        "relevansi": {
+          "mean": 1.5,
+          "n": 2
+        },
+        "efisiensi": {
+          "mean": 1,
+          "n": 3
+        },
+        "pemulihan": {
+          "mean": 1.2,
+          "n": 5
+        }
+      },
+      "wilson": [
+        0,
+        43.4
+      ]
+    },
+    "admin": {
+      "total": 2,
+      "valid": 2,
+      "partial": 1,
+      "failed": 1,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 0,
+      "success_pct": 0.0,
+      "score": 39.4,
+      "naturalness": 3.5,
+      "p0": 0,
+      "p1": 1,
+      "avg_turns": 2.5,
+      "avg_latency": 0.945,
+      "p95_latency": 1.2424,
+      "metrics": {
+        "maksud": {
+          "mean": 1.5,
+          "n": 2
+        },
+        "konteks": {
+          "mean": 2,
+          "n": 1
+        },
+        "penyelesaian": {
+          "mean": 3,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 5,
+          "n": 1
+        },
+        "kealamian": {
+          "mean": 3.5,
+          "n": 2
+        },
+        "empati": {
+          "mean": 3,
+          "n": 1
+        },
+        "efisiensi": {
+          "mean": 1.5,
+          "n": 2
+        },
+        "pemulihan": {
+          "mean": 3,
+          "n": 2
+        }
+      },
+      "wilson": [
+        0,
+        65.8
+      ]
+    },
+    "abandon": {
+      "total": 2,
+      "valid": 2,
+      "partial": 1,
+      "failed": 0,
+      "clinical_review": 0,
+      "invalid": 0,
+      "success": 1,
+      "success_pct": 50.0,
+      "score": 70.2,
+      "naturalness": 3,
+      "p0": 0,
+      "p1": 0,
+      "avg_turns": 3,
+      "avg_latency": 1.149,
+      "p95_latency": 1.5355,
+      "metrics": {
+        "maksud": {
+          "mean": 5,
+          "n": 1
+        },
+        "konteks": {
+          "mean": 1,
+          "n": 1
+        },
+        "ketepatan": {
+          "mean": 4.5,
+          "n": 2
+        },
+        "kealamian": {
+          "mean": 3,
+          "n": 2
+        },
+        "efisiensi": {
+          "mean": 3.5,
+          "n": 2
+        },
+        "adaptasi": {
+          "mean": 4,
+          "n": 1
+        },
+        "pemulihan": {
+          "mean": 4,
+          "n": 1
+        }
+      },
+      "wilson": [
+        9.5,
+        90.5
+      ]
+    }
+  },
+  "usage": {
+    "requests": 28,
+    "cost": 6285300,
+    "tokens_in": 12357,
+    "tokens_out": 567,
+    "errors": 0
+  }
+}

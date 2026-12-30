@@ -4,7 +4,13 @@ Format mengikuti Keep a Changelog.
 
 ## Unreleased
 
+### Changed
+
+- Dashboard klinik memakai Select, Calendar dan Popover dari shadcn/ui untuk filter dan formulir. API uji browser memuat konfigurasi database uji sebelum membuat koneksi.
+
 ### Added
+
+- Harness evaluasi pasien Codex dengan webhook chatbot asli, database terisolasi, checkpoint, dan plafon DeepSeek kumulatif. [Rencana evaluasi](evals/TESTING_PLAN.md).
 
 - 2026-12-29 — Chatbot WhatsApp, webhook Fonnte, worker LangGraph, DeepSeek Flash dan status pengiriman di dashboard.
 

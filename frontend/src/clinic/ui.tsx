@@ -1,5 +1,24 @@
 "use client";
 
+import { useState } from "react";
+import { format, parseISO } from "date-fns";
+import { id } from "date-fns/locale";
+import { useDayPicker, type DropdownProps } from "react-day-picker";
+import { CalendarIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import {
@@ -9,7 +28,7 @@ import {
   DialogDescription,
   DialogHeader,
 } from "@/components/ui/dialog";
-import { labels, today, type Patient, type Status } from "./model";
+import { dateLabel, labels, today, type Patient, type Status } from "./model";
 
 export function Modal({
   title,
@@ -52,17 +71,180 @@ export function Field({
 }
 export function Pick({
   label,
-  children,
-  ...props
-}: React.ComponentProps<"select"> & { label: string }) {
+  value,
+  onChange,
+  options,
+  all,
+  placeholder,
+  required,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: { value: string; label: string; disabled?: boolean }[];
+  all?: string;
+  placeholder?: string;
+  required?: boolean;
+}) {
   return (
-    <select
-      aria-label={label}
-      className="h-9 min-w-0 max-w-full truncate rounded-lg border border-input bg-background px-3 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-ring"
-      {...props}
+    <Select
+      required={required}
+      value={value || (all ? "__all" : "")}
+      onValueChange={(next) => onChange(next === "__all" ? "" : next)}
     >
-      {children}
-    </select>
+      <SelectTrigger
+        aria-label={label}
+        className="min-w-0 max-w-full data-[size=default]:h-9 in-[label]:w-full [&_[data-slot=select-value]]:truncate"
+      >
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent
+        position="popper"
+        align="start"
+        className="max-w-[calc(100vw-2rem)]"
+      >
+        {all && <SelectItem value="__all">{all}</SelectItem>}
+        {options.map((item) => (
+          <SelectItem
+            key={item.value}
+            value={item.value}
+            disabled={item.disabled}
+          >
+            {item.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+export const genders = ["Laki-laki", "Perempuan"].map((value) => ({
+  value,
+  label: value,
+}));
+
+function CalendarDropdown({
+  options = [],
+  value,
+  year = false,
+}: DropdownProps & { year?: boolean }) {
+  const { months, goToMonth } = useDayPicker();
+  const month = months[0].date;
+  return (
+    <Pick
+      label={year ? "Tahun" : "Bulan"}
+      value={String(value)}
+      options={options.map((o) => ({ ...o, value: String(o.value) }))}
+      onChange={(v) =>
+        goToMonth(
+          new Date(
+            year ? Number(v) : month.getFullYear(),
+            year ? month.getMonth() : Number(v),
+            1,
+          ),
+        )
+      }
+    />
+  );
+}
+
+const calendarComponents = {
+  MonthsDropdown: CalendarDropdown,
+  YearsDropdown: (props: DropdownProps) => <CalendarDropdown {...props} year />,
+};
+
+export function DatePicker({
+  label,
+  value,
+  onChange,
+  min,
+  max,
+  filter = false,
+}: {
+  label: string;
+  value: string;
+  onChange: (day: string) => void;
+  min?: string;
+  max?: string;
+  filter?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const now = parseISO(today());
+  const selected = value ? parseISO(value) : undefined;
+  const start = min
+    ? parseISO(min)
+    : new Date(Math.min(1900, selected?.getFullYear() ?? 1900), 0, 1);
+  const end = max
+    ? parseISO(max)
+    : new Date(
+        Math.max(now.getFullYear() + 10, selected?.getFullYear() ?? 0),
+        11,
+        31,
+      );
+  function select(day: string) {
+    onChange(day);
+    setOpen(false);
+  }
+  return (
+    <div className="grid min-w-0 gap-2 text-sm font-medium">
+      {!filter && <span>{label}</span>}
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant="outline"
+            aria-label={label}
+            className="justify-between font-normal"
+          >
+            {value
+              ? dateLabel(value)
+              : filter
+                ? "Semua tanggal"
+                : "Pilih tanggal"}
+            <CalendarIcon className="text-muted-foreground" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent
+          align="start"
+          aria-label={label}
+          className="w-auto max-h-(--radix-popover-content-available-height) overflow-y-auto p-0"
+        >
+          <Calendar
+            mode="single"
+            locale={id}
+            labels={{
+              labelNav: () => "Navigasi kalender",
+              labelPrevious: () => "Bulan sebelumnya",
+              labelNext: () => "Bulan berikutnya",
+              labelDayButton: (date) =>
+                format(date, "EEEE, d MMMM yyyy", { locale: id }),
+            }}
+            today={now}
+            selected={selected}
+            defaultMonth={selected ?? now}
+            startMonth={start}
+            endMonth={end}
+            disabled={[{ before: start }, { after: end }]}
+            captionLayout={min ? "label" : "dropdown"}
+            components={calendarComponents}
+            className="[--cell-size:--spacing(9)]"
+            autoFocus
+            required
+            onSelect={(day) => select(format(day, "yyyy-MM-dd"))}
+          />
+          {filter && value && (
+            <Button
+              type="button"
+              variant="ghost"
+              className="mb-1"
+              onClick={() => select("")}
+            >
+              Hapus filter tanggal
+            </Button>
+          )}
+        </PopoverContent>
+      </Popover>
+    </div>
   );
 }
 export function StatusBadge({ status }: { status: Status }) {
@@ -117,25 +299,22 @@ export function PatientFields({
         onChange={(e) => set({ ...p, nik: e.target.value })}
       />
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field
+        <DatePicker
           label="Tanggal lahir"
-          type="date"
           max={today()}
           value={p.birth_date}
-          onChange={(e) => set({ ...p, birth_date: e.target.value })}
+          onChange={(birth_date) => set({ ...p, birth_date })}
         />
         <label className="grid gap-2 text-sm font-medium">
           Jenis kelamin
           <Pick
             required
             label="Jenis kelamin"
+            placeholder="Pilih"
             value={p.gender}
-            onChange={(e) => set({ ...p, gender: e.target.value })}
-          >
-            <option value="">Pilih</option>
-            <option>Laki-laki</option>
-            <option>Perempuan</option>
-          </Pick>
+            onChange={(gender) => set({ ...p, gender })}
+            options={genders}
+          />
         </label>
       </div>
       <Field

@@ -15,9 +15,11 @@ from .parse import (
     CODE,
     MEDICAL,
     PERSONAL,
+    URGENT,
     calendar,
     choice_number,
     clock,
+    invalid_schedule,
     match_doctors,
     missing_specialty,
     preference,
@@ -84,6 +86,45 @@ def casual(raw):
 
 def local(raw, step):
     s = raw.casefold().strip().rstrip(".!?")
+    if URGENT.search(s):
+        return "urgent"
+    if MEDICAL.search(s) and not (
+        PERSONAL.search(raw)
+        and re.search(r"\bnik\s*[:=-]", s)
+        and not re.search(r"dosis|diagnos", s)
+    ):
+        return "medical"
+    if re.search(
+        r"\b(?:jangan|tidak mau|ga[k]? mau|nggak mau|bukan mau|ga[k]? ?jadi|tidak jadi)\s+(?:di)?batal",
+        s,
+    ):
+        return "keep"
+    if re.search(
+        r"\b(?:batal\w*|reschedule|ubah|ganti|pindah\w*|geser|jadwal ulang)\b", s
+    ) and (
+        CODE.search(s)
+        or re.search(
+            r"booking|pesanan|kemarin|terkonfirmasi|sudah jadi|sudah dikonfirmasi|yang sudah|janji saya|jadwal saya|janji aktif",
+            s,
+        )
+    ):
+        return "change"
+    if re.search(
+        r"\b(?:petugas|resepsionis|manusia|operator|customer service|cs klinik|admin(?:nya)?)\b",
+        s,
+    ) and not re.fullmatch(r"(?:halo|hai|hi|pagi|siang|sore|malam) admin", s):
+        return "admin"
+    if re.search(r"\b(?:nik|ktp|identitas|data pribadi|data diri|privasi)\b", s):
+        if re.search(
+            r"tidak mau|nggak mau|gak mau|ga mau|menolak|keberatan|tanpa |tidak bersedia|enggan|takut kirim|tidak nyaman|nggak nyaman",
+            s,
+        ):
+            return "decline"
+        if re.search(
+            r"buat apa|untuk apa|apa gunanya|kenapa|mengapa|dipakai|digunakan|wajib|privasi|disimpan|aman|alasan|harus|khawatir|berapa lama|fungsi",
+            s,
+        ):
+            return "privacy"
     if PERSONAL.search(raw) or re.search(r"\d{10,}", s) and not CODE.search(s):
         return "identity" if step in {"identity", "review"} else "private"
     short = casual(raw)
@@ -92,18 +133,63 @@ def local(raw, step):
     if step == "blocked" and s not in {"batal", "reset", "mulai ulang"}:
         return "blocked"
     if re.search(
-        r"\b(?:jangan|tidak mau|ga[k]? mau|nggak mau|bukan mau|ga[k]? ?jadi|tidak jadi)\s+(?:di)?batal",
+        r"\b(?:pasien (?:lain|berikutnya|kedua)|ganti pasien|beda pasien|untuk orang lain lagi)\b",
         s,
     ):
-        return "keep"
-    if re.search(r"\b(?:batal\w*|reschedule|ubah jadwal|ganti jadwal)\b", s) and (
-        CODE.search(s)
-        or re.search(
-            r"booking|pesanan|kemarin|terkonfirmasi|sudah jadi|sudah dikonfirmasi|yang sudah|janji saya",
-            s,
-        )
+        return "new_patient"
+    if (
+        re.search(r"\b(?:slot|jadwal|jam|dokter) (?:yang )?tadi\b", s)
+        and not clock(s)
+        and not calendar(s)
+        and ("?" in raw or re.search(r"slot|jam berapa|siapa|cek|masih ada", s))
     ):
-        return "change"
+        return "slot_reference"
+    if step == "review" and re.search(
+        r"\b(?:saya |aku |ya |iya )?(?:konfirmasi|setuju|sudah sesuai|sudah benar|iya benar)\b",
+        s,
+    ):
+        if "?" in raw or re.search(
+            r"\b(?:belum|jangan|tidak|bukan|salah|ga|gak|nggak|apa|apakah|kapan|cara|kalau|mungkin|nanti|bisa|lama|sebelumnya|batal|kecuali|tapi)\b",
+            s,
+        ):
+            return "review_check"
+        if clock(s) or re.search(r"\b(?:drg?|dokter)\b", s):
+            return "confirm_details"
+    if re.search(
+        r"mulai dari mana|langkah pertama|pertama kali|cara (?:daftar|booking|pesan)|bagaimana (?:daftar|memesan)",
+        s,
+    ) and not clock(s):
+        return "guide"
+    if step != "identity" and invalid_schedule(s):
+        return "invalid_schedule"
+    if clock(s) and not CODE.search(s):
+        if re.search(
+            r"\b(?:belum mau|hanya tanya|baru tanya|cuma tanya|jangan|tidak jadi|tidak mau|bukan|masih ada|masih tersedia)\b",
+            s,
+        ):
+            return "check_slot"
+        if re.search(
+            r"\b(?:pilih|ambil|pesan|booking|daftar|pesankan|ambilkan|ganti ke|pindah ke)\b",
+            s,
+        ) and not re.search(r"\b(?:apakah|bisa|boleh|gimana|bagaimana)\b", s):
+            return "select_slot"
+        if re.search(r"yang jam .* (?:boleh|aja|saja|ya)(?:\b|,)", s):
+            return "select_slot"
+        if "?" in raw or re.search(
+            r"\b(?:ada|cek|tersedia|kosong|bisa|praktik|praktek|kapan)\b", s
+        ):
+            return "check_slot"
+        if step in {"start", "date", "doctor"}:
+            return "check_slot"
+    if re.search(
+        r"\b(?:klinik(?:nya)? buka|buka hari|jam buka|jam operasional|jam tutup)\b", s
+    ):
+        return "hours"
+    if re.search(
+        r"\b(?:dua poli|keduanya|sekaligus|kedua dokter|keduanya|bandingkan|bedanya|perbedaan)\b",
+        s,
+    ) and re.search(r"dokter|poli|spesialis", s):
+        return "compare"
     if re.search(
         r"\b(?:ganti|pindah|ubah|pilih)\s+(?:ke |sama )?(?:dokter|drg?\.?)(?: lain)?\b",
         s,
@@ -197,8 +283,6 @@ def local(raw, step):
         r"\b(?:pesanan|booking|reservasi|order)(?:nya)?\b", s
     ):
         return "lookup"
-    if MEDICAL.search(s):
-        return "medical"
     if re.search(r"\b(?:beda(?:nya)?|bandingkan|perbedaan|lebih bagus)\b", s):
         return "compare"
     directory = re.search(
@@ -412,7 +496,33 @@ async def interpret(raw, doctors, step, context, turns):
         and missing_specialty(s, doctors)
     ):
         return "no_specialty"
+    if (
+        context.get("conflict")
+        and intent in {"lookup", "fallback", "schedule"}
+        and not CODE.search(s)
+        and re.search(
+            r"booking.*(?:masuk|tercatat|jadi|belum)|belum.*kode|status.*(?:tadi|draf)",
+            s,
+        )
+    ):
+        return "draft_status"
+    if intent in {
+        "urgent",
+        "medical",
+        "change",
+        "admin",
+        "privacy",
+        "decline",
+        "new_patient",
+        "slot_reference",
+        "guide",
+        "invalid_schedule",
+        "hours",
+    }:
+        return intent
     if context.get("paused") and intent in {
+        "select_slot",
+        "confirm_details",
         "ack",
         "confirm",
         "identity",
@@ -439,7 +549,7 @@ async def interpret(raw, doctors, step, context, turns):
         and not context.get("unknown")
     ):
         return "resume"
-    if context.get("unknown") and intent == "confirm":
+    if context.get("unknown") and intent in {"confirm", "confirm_details"}:
         return "reference"
     if context.get("paused") and intent == "profile":
         return "availability"
@@ -454,6 +564,8 @@ async def interpret(raw, doctors, step, context, turns):
         return "unknown"
     if intent not in {
         None,
+        "select_slot",
+        "check_slot",
         "identity",
         "schedule",
         "profile",
@@ -578,6 +690,8 @@ async def process(state: State):
             ).all()
         )
         if draft.step == "review" and intent not in {
+            "confirm_details",
+            "review_check",
             "identity",
             "confirm",
             "edit",
@@ -611,7 +725,7 @@ async def process(state: State):
                 "Pilih dokter dan jadwal terlebih dahulu sebelum mengirim data pasien."
             )
         elif intent == "blocked":
-            dialog.reply("Verifikasi dibatasi. Silakan hubungi admin klinik.")
+            dialog.reply("Verifikasi dibatasi. " + dialog.admin)
         else:
             await dialog.handle(raw, intent)
         event.state = "done"
@@ -633,6 +747,12 @@ def graph(checkpointer):
     flow.add_node("route_intent", route)
     flow.add_edge(START, "route_intent")
     routes = {
+        "urgent": "escalate",
+        "medical": "escalate",
+        "admin": "escalate",
+        "check_slot": "search_schedule",
+        "select_slot": "search_schedule",
+        "confirm_details": "confirm_booking",
         "clinic": "clinic_information",
         "availability": "search_schedule",
         "doctors": "doctor_information",

@@ -57,15 +57,12 @@ export default function Schedule() {
         <Pick
           label="Dokter"
           value={doc.id}
-          onChange={(e) => setId(e.target.value)}
-        >
-          {data.doctors.map((d) => (
-            <option value={d.id} key={d.id}>
-              {d.name}
-              {!d.active && " (nonaktif)"}
-            </option>
-          ))}
-        </Pick>
+          onChange={setId}
+          options={data.doctors.map((d) => ({
+            value: d.id,
+            label: d.name + (d.active ? "" : " (nonaktif)"),
+          }))}
+        />
       </PageHeader>
       <div className="flex flex-wrap items-center gap-2">
         <Button
@@ -322,18 +319,13 @@ function Editor({
           {weekly && (
             <Pick
               label="Hari praktik"
-              value={index}
-              onChange={(e) => {
-                setIndex(+e.target.value);
-                setSlots(doc.week[+e.target.value]);
+              value={String(index)}
+              onChange={(v) => {
+                setIndex(+v);
+                setSlots(doc.week[+v]);
               }}
-            >
-              {days.map((d, i) => (
-                <option value={i} key={d}>
-                  {d}
-                </option>
-              ))}
-            </Pick>
+              options={days.map((label, i) => ({ value: String(i), label }))}
+            />
           )}
           <div className="flex flex-wrap gap-2">
             {slots.map((h) => (

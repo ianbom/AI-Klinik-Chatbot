@@ -124,8 +124,12 @@ def interval(hour):
 
 
 CODE = re.compile(r"\bBK-[A-Z0-9]{4,24}\b", re.IGNORECASE)
+URGENT = re.compile(
+    r"\b(?:darurat|gawat|emergensi|(?:susah|sulit|kesulitan|tidak bisa|nggak bisa|gak bisa|tak bisa|berhenti|sesak)\s+(?:ber)?na[pf]as|sesak(?: berat)?|(?:nyeri|sakit) dada|dada (?:nyeri|sakit)|pingsan|tak sadarkan diri|tidak (?:sadarkan diri|sadar|merespons)|kejang|tersedak|overdosis|(?:perdarahan|pendarahan) (?:hebat|banyak)|muntah darah|bunuh diri)\b",
+    re.IGNORECASE,
+)
 MEDICAL = re.compile(
-    r"\b(diagnos\w*|obat\w*|gejala|dosis|penyakit apa|resep|terapi|demam|sakit|nyeri|hasil lab|pusing|batuk|mual|sesak|darah tinggi)\b",
+    r"\b(diagnos\w*|takaran|berapa mg|berapa ml|obat\w*|gejala|dosis|penyakit apa|resep|terapi|demam|sakit|nyeri|hasil lab|pusing|batuk|mual|sesak|darah tinggi)\b",
     re.IGNORECASE,
 )
 
@@ -188,6 +192,31 @@ def calendar(text, birth=False):
 
 
 def clock(s):
+    s = re.sub(
+        r"\b(jam|pukul)\s+(sebelas|sepuluh|sembilan|delapan|tujuh|enam|lima|empat|tiga|dua belas|dua|satu)\b",
+        lambda m: (
+            m[1]
+            + " "
+            + str(
+                (
+                    "",
+                    "satu",
+                    "dua",
+                    "tiga",
+                    "empat",
+                    "lima",
+                    "enam",
+                    "tujuh",
+                    "delapan",
+                    "sembilan",
+                    "sepuluh",
+                    "sebelas",
+                    "dua belas",
+                ).index(m[2])
+            )
+        ),
+        s.lower(),
+    )
     m = re.search(
         r"(?:\b(?:jam|pukul|pk)\s*|\b(?=\d{1,2}[:.]\d\d\b))(\d{1,2})(?:[.:](\d\d))?\b(?:\s*(pagi|siang|sore|malam))?",
         s.lower(),
@@ -200,6 +229,22 @@ def clock(s):
     elif hour < 12 and m[3] in ("siang", "sore", "malam"):
         hour += 12
     return f"{hour:02}:{m[2] or '00'}"
+
+
+def invalid_schedule(s):
+    hour = clock(s)
+    if (hour and (int(hour[:2]) > 23 or int(hour[3:]) > 59)) or re.search(
+        r"\b(?:jam|pukul)\s*(?:\d{3,}|\d{1,2}[:.]\d{1,2}\d+|\d{1,2}[:.]\d\b)", s
+    ):
+        return "Jamnya tidak valid, Kak. Gunakan format 24 jam, misalnya *11.00 WIB*."
+    if re.search(
+        r"\b(?:\d{1,2}[/\-]\d{1,2}|(?:tgl|tanggal)\s*\d+|\d{1,2}\s+(?:"
+        + "|".join(MONTH_NUMBERS)
+        + r"))\b",
+        s,
+    ) and not calendar(s):
+        return "Tanggal tidak valid, Kak. Coba tulis tanggal lengkap dengan format DD/MM/YYYY."
+    return ""
 
 
 def extract(text, expected=None):
@@ -280,6 +325,15 @@ def match_doctors(text, doctors):
     named = [doc for doc in doctors if name_tokens(doc) & tokens]
     if named:
         return named
+    if (
+        len(tokens) > 1
+        and "anak" in tokens
+        and not re.search(
+            r"\b(?:dokter|poli|spesialis) anak\b|\banak (?:dan|atau)|\bdan anak\b",
+            text.casefold(),
+        )
+    ):
+        tokens.discard("anak")
     return [
         d
         for d in doctors
@@ -288,7 +342,12 @@ def match_doctors(text, doctors):
             set(re.findall(r"[^\W\d_]+", d.specialty.casefold()))
             - {"dan", "dalam", "penyakit"}
         )
-        or re.search(r"\b" + re.escape(d.specialty.casefold()) + r"\b", text.casefold())
+        or (
+            " " in d.specialty
+            and re.search(
+                r"\b" + re.escape(d.specialty.casefold()) + r"\b", text.casefold()
+            )
+        )
     ]
 
 
@@ -372,7 +431,7 @@ def filtered_hours(day, slots, period):
 COMMON = frozenset(
     re.findall(
         r"[a-z]+",
-        "apa apakah aja aj yah yahh nih dong min kak bos boss ya tersebut belum nggak disini sini siapakah spesialisnya nama terbaik mana sama juga praktiknya deh orang satu dua paling cepat kan minta bagaimana masih tgl tanggal besoknya sendiri pertamanya favorit bagus pilih yg bukan yaudah kemarin bahas pengen punya akhir pekan jamnya awal beda bedanya lebih jelaskan bukanya perempuan laki wanita pria semua lainnya atau terakhir mohon jaga baru dulu spesialisasi terus pindah aktif yaa tersedia hmm eh oke sip sudah ok tempat daftar dateng ditempat bebas kapanpun selain ah yaa lain ada kah kalau katanya namanya saja sih apakah tuh jadwalin",
+        "sekaligus keduanya dua-duanya saja pun serta itu tersebut apa apakah aja aj yah yahh nih dong min kak bos boss ya tersebut belum nggak disini sini siapakah spesialisnya nama terbaik mana sama juga praktiknya deh orang satu dua paling cepat kan minta bagaimana masih tgl tanggal besoknya sendiri pertamanya favorit bagus pilih yg bukan yaudah kemarin bahas pengen punya akhir pekan jamnya awal beda bedanya lebih jelaskan bukanya perempuan laki wanita pria semua lainnya atau terakhir mohon jaga baru dulu spesialisasi terus pindah aktif yaa tersedia hmm eh oke sip sudah ok tempat daftar dateng ditempat bebas kapanpun selain ah yaa lain ada kah kalau katanya namanya saja sih apakah tuh jadwalin",
     )
 )
 

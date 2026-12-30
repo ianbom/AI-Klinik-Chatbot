@@ -15,7 +15,15 @@ import {
   type Booking,
   type Status,
 } from "./model";
-import { blank, Field, Modal, PatientFields, Pick, StatusBadge } from "./ui";
+import {
+  blank,
+  DatePicker,
+  Field,
+  Modal,
+  PatientFields,
+  Pick,
+  StatusBadge,
+} from "./ui";
 
 export function NewBooking() {
   const [open, set] = useState(false);
@@ -176,26 +184,24 @@ export function BookingForm({
               <Pick
                 label="Dokter"
                 value={doctor}
-                onChange={(e) => {
-                  choose(e.target.value);
+                onChange={(value) => {
+                  choose(value);
                   setHour("");
                 }}
-              >
-                {data.doctors.map((d) => (
-                  <option key={d.id} disabled={!d.active} value={d.id}>
-                    {d.name} · {d.specialty}
-                  </option>
-                ))}
-              </Pick>
+                options={data.doctors.map((d) => ({
+                  value: d.id,
+                  label: d.name + " · " + d.specialty,
+                  disabled: !d.active,
+                }))}
+              />
             </label>
-            <Field
+            <DatePicker
               label="Tanggal konsultasi"
-              type="date"
               min={today()}
               max={shift(today(), 14)}
               value={day}
-              onChange={(e) => {
-                setDay(e.target.value);
+              onChange={(value) => {
+                setDay(value);
                 setHour("");
               }}
             />
@@ -254,17 +260,17 @@ export function BookingForm({
                   <Pick
                     label="Pasien"
                     required
+                    placeholder="Pilih pasien"
                     value={pid}
-                    onChange={(e) => setId(e.target.value)}
-                  >
-                    <option value="">Pilih pasien</option>
-                    <option value="new">+ Pasien baru</option>
-                    {list.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name} · ••••{p.nik.slice(-4)}
-                      </option>
-                    ))}
-                  </Pick>
+                    onChange={setId}
+                    options={[
+                      { value: "new", label: "+ Pasien baru" },
+                      ...list.map((p) => ({
+                        value: p.id,
+                        label: p.name + " · ••••" + p.nik.slice(-4),
+                      })),
+                    ]}
+                  />
                 </label>
                 {pid === "new" && (
                   <PatientFields value={draft} onChange={setDraft} />
@@ -318,14 +324,12 @@ export function Details({
           <Pick
             label="Status baru"
             value={status}
-            onChange={(e) => setStatus(e.target.value as Status)}
-          >
-            {Object.entries(labels).map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </Pick>
+            onChange={(value) => setStatus(value as Status)}
+            options={Object.entries(labels).map(([value, label]) => ({
+              value,
+              label,
+            }))}
+          />
           <Button
             disabled={busy || status === "confirmed"}
             onClick={async () => {
