@@ -160,9 +160,13 @@ def local(raw, step):
         s,
     ) and not clock(s):
         return "guide"
+    if re.search(r"\b(?:nggak|gak|ga|tidak) jadi\b.*\bbatalin\b",s):
+        return "cancel"
     if step != "identity" and invalid_schedule(s):
         return "invalid_schedule"
     if clock(s) and not CODE.search(s):
+        if step=="review" and re.search(r"\b(?:iya|ya|benar|setuju|konfirmasi)\b",s) and not re.search(r"\b(?:pilih|ambil|ubah|ganti)\b",s):
+            return "review_check"
         if re.search(
             r"\b(?:belum mau|hanya tanya|baru tanya|cuma tanya|jangan|tidak jadi|tidak mau|bukan|masih ada|masih tersedia)\b",
             s,
@@ -171,9 +175,9 @@ def local(raw, step):
         if re.search(
             r"\b(?:pilih|ambil|pesan|booking|daftar|pesankan|ambilkan|ganti ke|pindah ke)\b",
             s,
-        ) and not re.search(r"\b(?:apakah|bisa|boleh|gimana|bagaimana)\b", s):
+        ) and "?" not in raw and not re.search(r"\b(?:apakah|bisa|boleh|gimana|bagaimana|belum|batal|tidak|nggak)\b", s):
             return "select_slot"
-        if re.search(r"yang jam .* (?:boleh|aja|saja|ya)(?:\b|,)", s):
+        if re.search(r"yang jam .* (?:boleh|aja|saja|ya)(?:\b|,)", s) and ("?" not in raw or "cara daftar" in s):
             return "select_slot"
         if "?" in raw or re.search(
             r"\b(?:ada|cek|tersedia|kosong|bisa|praktik|praktek|kapan)\b", s
@@ -184,9 +188,9 @@ def local(raw, step):
     if re.search(
         r"\b(?:klinik(?:nya)? buka|buka hari|jam buka|jam operasional|jam tutup)\b", s
     ):
-        return "hours"
+        return "clinic" if "jam buka klinik" in s else "hours"
     if re.search(
-        r"\b(?:dua poli|keduanya|sekaligus|kedua dokter|keduanya|bandingkan|bedanya|perbedaan)\b",
+        r"\b(?:dua poli|keduanya|kedua dokter|dua spesialis|bandingkan|bedanya|perbedaan)\b",
         s,
     ) and re.search(r"dokter|poli|spesialis", s):
         return "compare"
@@ -486,6 +490,8 @@ async def route(state: State):
 async def interpret(raw, doctors, step, context, turns):
     intent = local(raw, step)
     s = raw.casefold().strip().rstrip(".!?")
+    if context.get("conflict") and intent not in {"urgent","medical","change","admin","cancel","privacy","decline"} and not CODE.search(s) and re.search(r"booking.*(?:masuk|tercatat|jadi|belum)|belum.*kode|status.*(?:tadi|draf)",s):
+        return "draft_status"
     if (
         intent in {None, "profile", "switch", "availability", "schedule", "fallback"}
         and (
@@ -496,16 +502,6 @@ async def interpret(raw, doctors, step, context, turns):
         and missing_specialty(s, doctors)
     ):
         return "no_specialty"
-    if (
-        context.get("conflict")
-        and intent in {"lookup", "fallback", "schedule"}
-        and not CODE.search(s)
-        and re.search(
-            r"booking.*(?:masuk|tercatat|jadi|belum)|belum.*kode|status.*(?:tadi|draf)",
-            s,
-        )
-    ):
-        return "draft_status"
     if intent in {
         "urgent",
         "medical",
@@ -520,6 +516,10 @@ async def interpret(raw, doctors, step, context, turns):
         "hours",
     }:
         return intent
+    if context.get("comparison") and (s in YES or re.search(r"jadwal.*(?:keduanya|dua dokter|mereka|dua-duanya)|^jadwalnya",s)) and not match_doctors(s,doctors):
+        return "comparison_schedule"
+    if step=="review" and intent=="confirm_details" and context.get("review_interrupted"):
+        return "resume"
     if context.get("paused") and intent in {
         "select_slot",
         "confirm_details",
@@ -700,6 +700,8 @@ async def process(state: State):
             "fallback",
         }:
             dialog.state["review_interrupted"] = True
+        if intent not in {"compare","comparison_schedule","clinic","hours","location","cost","privacy"}:
+            dialog.state.pop("comparison",None)
         dialog.intent = intent
         if intent != "repeat":
             dialog.state.pop("repeat_text", None)

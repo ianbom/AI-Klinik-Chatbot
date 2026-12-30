@@ -191,32 +191,13 @@ def calendar(text, birth=False):
         return None
 
 
+HOUR_WORDS = ("", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh",
+              "delapan", "sembilan", "sepuluh", "sebelas", "dua belas")
+
+
 def clock(s):
-    s = re.sub(
-        r"\b(jam|pukul)\s+(sebelas|sepuluh|sembilan|delapan|tujuh|enam|lima|empat|tiga|dua belas|dua|satu)\b",
-        lambda m: (
-            m[1]
-            + " "
-            + str(
-                (
-                    "",
-                    "satu",
-                    "dua",
-                    "tiga",
-                    "empat",
-                    "lima",
-                    "enam",
-                    "tujuh",
-                    "delapan",
-                    "sembilan",
-                    "sepuluh",
-                    "sebelas",
-                    "dua belas",
-                ).index(m[2])
-            )
-        ),
-        s.lower(),
-    )
+    s=re.sub(r"\b(jam|pukul)\s+("+"|".join(reversed(HOUR_WORDS[1:]))+r")\b",
+        lambda m:f"{m[1]} {HOUR_WORDS.index(m[2])}",s.lower())
     m = re.search(
         r"(?:\b(?:jam|pukul|pk)\s*|\b(?=\d{1,2}[:.]\d\d\b))(\d{1,2})(?:[.:](\d\d))?\b(?:\s*(pagi|siang|sore|malam))?",
         s.lower(),
@@ -234,7 +215,7 @@ def clock(s):
 def invalid_schedule(s):
     hour = clock(s)
     if (hour and (int(hour[:2]) > 23 or int(hour[3:]) > 59)) or re.search(
-        r"\b(?:jam|pukul)\s*(?:\d{3,}|\d{1,2}[:.]\d{1,2}\d+|\d{1,2}[:.]\d\b)", s
+        r"\b(?:jam|pukul)\s*(?:\d{3,}|\d{1,2}[:.]\d{3,}|\d{1,2}[:.]\d\b)", s
     ):
         return "Jamnya tidak valid, Kak. Gunakan format 24 jam, misalnya *11.00 WIB*."
     if re.search(
@@ -321,6 +302,7 @@ def name_tokens(doc):
 
 
 def match_doctors(text, doctors):
+    text=re.split(r"\b(?:atau cuma|atau hanya)\b",text.casefold())[0]
     tokens = set(re.findall(r"[^\W\d_]+", text.casefold()))
     named = [doc for doc in doctors if name_tokens(doc) & tokens]
     if named:

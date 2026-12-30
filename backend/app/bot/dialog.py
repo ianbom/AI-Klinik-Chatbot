@@ -642,7 +642,7 @@ class Dialog:
         matches = match_doctors(s, self.doctors)
         when = calendar(s)
         query = st.pop("inquiry", {})
-        if query and self.intent == "select_slot":
+        if query and (self.intent == "select_slot" or when and not matches):
             if not matches:
                 matches = [d for d in self.doctors if str(d.id) == query["doctor"]]
                 if not matches:
@@ -800,7 +800,7 @@ class Dialog:
         ):
             if st.get("verified") != patient.version:
                 return self.reply(
-                    "NIK ini pernah digunakan dengan data berbeda, Kak. Untuk verifikasi, kirim *kode booking lama* pasien dari nomor ini. Kalau tidak ada, silakan hubungi admin klinik.",
+                    "NIK ini pernah digunakan dengan data berbeda, Kak. Untuk verifikasi, kirim *kode booking lama* pasien dari nomor ini. Kalau tidak ada, "+self.admin,
                     "verify",
                 )
             return self.correction(patient)
@@ -906,11 +906,16 @@ class Dialog:
                 await create_confirmed(
                     self.db, self.draft, patient, slot, doctor, choice
                 )
-        except (HTTPException, IntegrityError):
+        except (HTTPException, IntegrityError) as error:
             await self.db.refresh(self.draft)
             self.invalidate()
-            if await self.patient() and st.get("patient_version") is None:
-                return await self.identity("")
+            if isinstance(error,IntegrityError):
+                if await self.patient() and st.get("patient_version") is None:
+                    return await self.identity("")
+                if "booking_confirmed_slot" not in str(error.orig):
+                    raise
+            elif error.status_code!=409:
+                raise
             st.pop("hour", None)
             st.pop("inquiry", None)
             st["conflict"] = True
@@ -960,6 +965,8 @@ class Dialog:
         if intent in {"check_slot", "slot_reference"}:
             return await self.check_slot(s)
         if intent == "select_slot":
+            if step in {"verify","correct","blocked"}:
+                return self.reply(self.resume())
             return await self.schedule(s)
         if intent == "review_check":
             return self.reply(
@@ -1045,6 +1052,8 @@ class Dialog:
                 )
                 else "Bagian mana yang ingin diulang, Kak?"
             )
+        if intent == "comparison_schedule":
+            return await self.overview(s,[d for d in self.doctors if str(d.id) in st.get("comparison",[])])
         if intent == "overview":
             return await self.overview(
                 s, match_doctors(s, self.doctors) or self.doctors
@@ -1094,14 +1103,11 @@ class Dialog:
         if intent in {"location", "cost", "hours"}:
             return self.information(s, intent)
         if intent == "compare":
-            docs = match_doctors(
-                re.split(r"\b(?:atau cuma|atau hanya)\b", s)[0], self.doctors
-            )
+            docs = match_doctors(s,self.doctors)
             if len(docs) < 2:
                 return self.reply("Dokter mana saja yang ingin dibandingkan, Kak?")
-            return self.reply(
-                "\n\n".join(f"*{d.name}* · {d.specialty}\n{d.profile}" for d in docs)
-            )
+            st["comparison"]=[str(d.id) for d in docs]
+            return self.reply("Ada, Kak. Berikut dokter yang sesuai:\n\n"+"\n\n".join(f"*{d.name}* · {d.specialty}\n{d.profile}" for d in docs)+"\n\nMau cek jadwal keduanya?")
         if step in {"doctor", "date", "hour", "correct"}:
             s = choice_number(s) or s
             if intent == "schedule" and re.fullmatch(
@@ -1137,6 +1143,8 @@ class Dialog:
             self.invalidate()
             return self.reply("Kita mulai lagi ya, Kak. " + HELP, "cancelled")
         if intent == "clinic":
+            if re.search(r"jam|buka|tutup|operasional",s):
+                return self.information(s,"hours")
             return self.aside(
                 f"*{self.settings.clinic_name}*\n{self.settings.public_info}"
             )
@@ -1221,9 +1229,9 @@ class Dialog:
         if intent == "schedule":
             period = preference(s)
             if period:
-                docs = match_doctors(s, self.doctors) or (
-                    [self.doctor()] if self.doctor() else self.doctors
-                )
+                query=st.get("inquiry",{})
+                selected=self.doctor() or next((d for d in self.doctors if str(d.id)==query.get("doctor")),None)
+                docs = match_doctors(s, self.doctors) or ([selected] if selected else self.doctors)
                 if (
                     len(docs) != 1
                     or not (calendar(s) or st.get("day"))
@@ -1237,9 +1245,9 @@ class Dialog:
                     day, await available(self.db, docs[0], day), period
                 )
                 if not slots:
-                    return self.reply(
-                        f"Belum ada jam yang sesuai pada {day_label(day)}, Kak. Mau coba hari lain?"
-                    )
+                    self.choose(docs[0])
+                    self.invalidate()
+                    return await self.other_dates(docs[0],day,f"Belum ada jam yang sesuai pada {day_label(day)}, Kak.")
                 self.choose(docs[0])
                 st.pop("inquiry", None)
                 st.update(slots=slots, day=str(day))
